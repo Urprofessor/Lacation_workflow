@@ -13,80 +13,29 @@
 (function () {
   'use strict';
 
-  var ART = {
-    vents:
-      '<svg viewBox="0 0 320 196" role="img" aria-label="Front of the motor with the air inlet circled, and its back with the air outlet circled.">' +
-      '<text class="art-title" x="80" y="18">Front</text>' +
-      '<text class="art-title" x="240" y="18">Back</text>' +
-      '<line class="art-divider" x1="160" y1="8" x2="160" y2="188"/>' +
-      '<ellipse class="art-body" cx="80" cy="96" rx="46" ry="56"/>' +
-      '<path class="art-line" d="M58 60c8-10 22-14 34-10"/>' +
-      '<circle class="art-hole" cx="80" cy="134" r="4.5"/>' +
-      '<circle class="art-mark" cx="80" cy="134" r="11"/>' +
-      '<line class="art-lead" x1="80" y1="145" x2="80" y2="168"/>' +
-      '<text class="art-callout" x="80" y="184">Air inlet</text>' +
-      '<circle class="art-body" cx="240" cy="100" r="54"/>' +
-      '<circle class="art-inner" cx="240" cy="108" r="20"/>' +
-      '<circle class="art-hole" cx="240" cy="60" r="4"/>' +
-      '<circle class="art-mark" cx="240" cy="60" r="10"/>' +
-      '<line class="art-lead" x1="249" y1="55" x2="276" y2="40"/>' +
-      '<text class="art-callout" x="290" y="34">Air outlet</text>' +
-      '</svg>',
-    motor:
-      '<svg viewBox="0 0 320 196" role="img" aria-label="Wiping the motor with a cloth is marked right; holding it under a running tap is marked wrong.">' +
-      '<line class="art-divider" x1="160" y1="8" x2="160" y2="188"/>' +
-      '<ellipse class="art-body" cx="70" cy="92" rx="40" ry="50"/>' +
-      '<g transform="rotate(-18 112 86)">' +
-      '<rect class="art-cloth" x="90" y="66" width="48" height="38" rx="9"/>' +
-      '<path class="art-line" d="M97 78q6-5 12 0t12 0t12 0M97 90q6-5 12 0t12 0t12 0"/>' +
-      '</g>' +
-      '<path class="art-line" d="M128 52q8 6 6 16M136 46q10 9 7 22"/>' +
-      '<g class="art-ok" transform="translate(80 172)"><circle r="11"/><path d="M-5 0.5l3.4 3.4 6.6-7.4"/></g>' +
-      '<path class="art-faucet" d="M188 28h40a12 12 0 0 1 12 12v8"/>' +
-      '<path class="art-faucet" d="M204 18v10"/>' +
-      '<path class="art-water" d="M240 62c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z"/>' +
-      '<path class="art-water" d="M228 80c-3 5-5 7-5 10a5 5 0 0 0 10 0c0-3-2-5-5-10z"/>' +
-      '<path class="art-water" d="M252 82c-3 5-5 7-5 10a5 5 0 0 0 10 0c0-3-2-5-5-10z"/>' +
-      '<ellipse class="art-body" cx="240" cy="124" rx="34" ry="30"/>' +
-      '<g class="art-no" transform="translate(240 172)"><circle r="11"/><path d="M-4.2-4.2l8.4 8.4M4.2-4.2l-8.4 8.4"/></g>' +
-      '</svg>',
-    diaphragm:
-      '<svg viewBox="0 0 320 196" role="img" aria-label="A dry diaphragm is marked right; one with water inside is marked wrong.">' +
-      '<line class="art-divider" x1="160" y1="8" x2="160" y2="188"/>' +
-      '<path class="art-glass" d="M34 66c2 46 24 72 46 72s44-26 46-72"/>' +
-      '<ellipse class="art-body" cx="80" cy="66" rx="46" ry="15"/>' +
-      '<ellipse class="art-inner" cx="80" cy="66" rx="33" ry="9"/>' +
-      '<path class="art-line" d="M52 92c4 16 12 26 22 30"/>' +
-      '<g class="art-ok" transform="translate(80 172)"><circle r="11"/><path d="M-5 0.5l3.4 3.4 6.6-7.4"/></g>' +
-      '<path class="art-glass" d="M194 66c2 46 24 72 46 72s44-26 46-72"/>' +
-      '<path class="art-water" d="M214 112c8 12 18 18 26 18s18-6 26-18c-8 4-17 6-26 6s-18-2-26-6z"/>' +
-      '<path class="art-water" d="M226 88c-2.6 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1.4-4-4-8z"/>' +
-      '<path class="art-water" d="M254 94c-2.6 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1.4-4-4-8z"/>' +
-      '<ellipse class="art-body" cx="240" cy="66" rx="46" ry="15"/>' +
-      '<ellipse class="art-inner" cx="240" cy="66" rx="33" ry="9"/>' +
-      '<g class="art-no" transform="translate(240 172)"><circle r="11"/><path d="M-4.2-4.2l8.4 8.4M4.2-4.2l-8.4 8.4"/></g>' +
-      '</svg>',
-    done:
-      '<svg viewBox="0 0 150 150" aria-hidden="true">' +
-      '<circle cx="75" cy="78" r="44" fill="#fbeff1"/>' +
-      '<circle cx="75" cy="78" r="30" fill="#770523"/>' +
-      '<path d="M62 78.5l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<g stroke-linecap="round" stroke-width="4" fill="none">' +
-      '<path d="M24 40l8 6" stroke="#f3a5b4"/><path d="M118 32l-5 9" stroke="#f6c36a"/>' +
-      '<path d="M128 92l9 2" stroke="#a9c8ef"/><path d="M20 104l9-3" stroke="#b9dcb0"/>' +
-      '<path d="M50 20l2 9" stroke="#c6b2ea"/><path d="M104 132l6 6" stroke="#f3a5b4"/>' +
-      '</g>' +
-      '<circle cx="36" cy="130" r="3.5" fill="#f6c36a"/><circle cx="132" cy="58" r="3" fill="#f3a5b4"/>' +
-      '<circle cx="94" cy="16" r="3" fill="#a9c8ef"/>' +
-      '</svg>',
-  };
+  var DONE_ART =
+    '<svg viewBox="0 0 150 150" aria-hidden="true">' +
+    '<circle cx="75" cy="78" r="44" fill="#fbeff1"/>' +
+    '<circle cx="75" cy="78" r="30" fill="#770523"/>' +
+    '<path d="M62 78.5l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<g stroke-linecap="round" stroke-width="4" fill="none">' +
+    '<path d="M24 40l8 6" stroke="#f3a5b4"/><path d="M118 32l-5 9" stroke="#f6c36a"/>' +
+    '<path d="M128 92l9 2" stroke="#a9c8ef"/><path d="M20 104l9-3" stroke="#b9dcb0"/>' +
+    '<path d="M50 20l2 9" stroke="#c6b2ea"/><path d="M104 132l6 6" stroke="#f3a5b4"/>' +
+    '</g>' +
+    '<circle cx="36" cy="130" r="3.5" fill="#f6c36a"/><circle cx="132" cy="58" r="3" fill="#f3a5b4"/>' +
+    '<circle cx="94" cy="16" r="3" fill="#a9c8ef"/>' +
+    '</svg>';
 
-  // Steps: titles and captions as in the Air 1 demo; tips from the setup guide.
+  // Steps: titles, captions and the vents and diaphragm pictures as in the
+  // Air 1 demo; the other pictures and the tips from the setup guide.
   var STEPS = [
     {
       id: 'vents',
       title: 'Keep Both Vents Dry',
       text: 'Water in either vent can burn out the motor and prevent the pump from starting.',
+      image: 'assets/images/vents.webp',
+      alt: 'Front of the motor with the air inlet circled, and its back with the air outlet circled.',
       confirm: 'Both vents are dry',
       checked: 'Both vents are dry',
     },
@@ -95,12 +44,14 @@
       title: 'Wipe the Motor Clean',
       text: 'Wipe the motor clean, but <strong>never wash it with water.</strong>',
       confirm: 'Got it, wipe only',
+      image: 'assets/images/washable-parts.png',
+      alt: 'The motor is non-washable, not to be washed or sterilized; the flange, collector, valve and diaphragm are washable.',
       checked: 'Motor wiped, never washed',
       tip: {
-        title: 'Washable and non-washable parts',
-        text: 'The pump motor is a non-washable component. Do not wash or sterilize it with water. The pump accessories are washable components. After use, rinse them with clean water and allow them to air dry completely.',
-        image: 'assets/images/washable-parts.png',
-        alt: 'The motor is non-washable; the flange, collector, valve and diaphragm are washable.',
+        title: 'Cleaning and sterilization methods',
+        text: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
+        image: 'assets/images/cleaning-methods.png',
+        alt: 'Rinsing parts under a tap, then boiling them, or using a microwave steam sterilizer bag.',
       },
     },
     {
@@ -108,12 +59,14 @@
       title: 'Check the Diaphragm & Flange',
       text: 'Dry the inside of the diaphragm completely before assembly and use.',
       confirm: 'Diaphragm is dry',
+      image: 'assets/images/diaphragm-dry.webp',
+      alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.',
       checked: 'Diaphragm dry before assembly',
       tip: {
-        title: 'Fitting the diaphragm',
-        text: 'Install the silicone diaphragm and press the cap firmly into place.',
-        image: 'assets/images/fit-diaphragm.png',
-        alt: 'Pressing the silicone diaphragm and cap into place.',
+        title: 'Taking the diaphragm out',
+        text: 'Remove the suction cup from the milk collector.',
+        image: 'assets/images/remove-diaphragm.png',
+        alt: 'Lifting the silicone suction cup out of the milk collector.',
       },
     },
     {
@@ -227,7 +180,7 @@
     body.innerHTML =
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
         '<figure class="bs-art">' +
-          (step.image ? '<img src="' + step.image + '" alt="' + step.alt + '">' : ART[step.id]) +
+          '<img src="' + step.image + '" alt="' + step.alt + '">' +
         '</figure>' +
         '<h3>Step ' + (position + 1) + ': ' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
@@ -262,7 +215,7 @@
     root.querySelector('.bs-count').textContent = '';
     renderProgress(-1);
     root.querySelector('.bs-body').innerHTML =
-      '<div class="bs-done">' + ART.done +
+      '<div class="bs-done">' + DONE_ART +
         '<h3>You’re all set!</h3>' +
         '<p>Your pump is ready for its first session.</p>' +
         '<ul class="bs-checked">' +
