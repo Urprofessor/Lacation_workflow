@@ -83,28 +83,25 @@
   stroke-width: 2;
 }
 
-/* Step label, title and progress: fixed above the scrolling step. */
+/* Progress: fixed above the scrolling step. */
 .bs-top {
   flex: none;
   padding: 2px 24px 12px;
 }
+/* Step label and title, under the picture. */
 .bs-label {
-  margin-bottom: 4px;
+  margin: 14px 4px 4px;
   color: var(--bs-wine);
   font-size: 13px;
   font-weight: 600;
 }
 .bs-title {
-  margin: 0 0 10px;
+  margin: 0 4px;
   color: var(--bs-title);
   font-family: var(--serif);
   font-size: 28px;
   font-weight: 600;
   line-height: 1.2;
-}
-.bs-top.is-done .bs-label,
-.bs-top.is-done .bs-title {
-  display: none;
 }
 
 /* One segment per check: checked or current is wine, the rest pink. */
@@ -189,7 +186,7 @@
 }
 
 .bs-step > p {
-  margin: 10px 4px 0;
+  margin: 6px 4px 0;
   color: var(--bs-text);
   font-size: 14px;
   line-height: 1.55;

@@ -121,10 +121,8 @@
             '<button type="button" class="bs-close" data-bs="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
             '<h2 id="bs-title">Before Start</h2>' +
           '</header>' +
-          // Step label, title and progress stay put; the step below scrolls.
+          // The progress stays put; the step below scrolls.
           '<div class="bs-top">' +
-            '<div class="bs-label"></div>' +
-            '<h3 class="bs-title"></h3>' +
             '<nav class="bs-progress" aria-label="Checks"></nav>' +
           '</div>' +
           '<div class="bs-body" aria-live="polite"></div>' +
@@ -176,10 +174,6 @@
 
   function render(fromLeft) {
     var step = STEPS[position];
-    var top = root.querySelector('.bs-top');
-    top.classList.remove('is-done');
-    top.querySelector('.bs-label').textContent = 'Step ' + (position + 1);
-    top.querySelector('.bs-title').textContent = step.title;
     renderProgress(position);
 
     var body = root.querySelector('.bs-body');
@@ -190,6 +184,9 @@
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
         '</figure>' +
+        // Label and title under the picture, then the text.
+        '<div class="bs-label">Step ' + (position + 1) + '</div>' +
+        '<h3 class="bs-title">' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
         (step.warning
           ? '<div class="bs-warn"><img src="' + ICON_ALERT + '" alt=""><span>' + step.warning + '</span></div>'
@@ -223,7 +220,6 @@
   }
 
   function renderDone() {
-    root.querySelector('.bs-top').classList.add('is-done');
     renderProgress(-1);
     root.querySelector('.bs-body').innerHTML =
       '<div class="bs-done">' + DONE_ART +
