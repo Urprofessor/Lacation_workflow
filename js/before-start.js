@@ -1,16 +1,14 @@
 /* Before Start: four checks before the first session on Air 1, shown as a
- * sheet the first time she taps Start Pumping after the pump has paired.
+ * half sheet once the pump has paired. Finishing them goes on to Pump
+ * Control.
  *
  * - Each step ends with her confirming the check ("Both vents are dry"),
  *   not a bare Next, and the progress bar fills as she checks.
  * - Three steps carry a closed "Learn more" tip taken from the setup guide.
- * - Leaving part way keeps her place: BeforeStart.state() says how many are
- *   checked, and open() picks up from the first unchecked step.
  * - Swipe or arrow keys move between steps; Escape closes.
  *
- * Use: BeforeStart.mount(container, { onChange, onStart }); BeforeStart.open().
- * For the demo's controls: open(step) opens at a step (0-based) or at
- * 'done', and setChecked(n) marks the first n checks as done.
+ * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens it
+ * from the first step, nothing checked.
  * The container must be positioned; the sheet covers it. */
 (function () {
   'use strict';
@@ -151,44 +149,17 @@
     return t.content.firstElementChild;
   }
 
-  function doneCount() {
-    return checked.filter(Boolean).length;
-  }
-
-  function state() {
-    return { checked: doneCount(), total: STEPS.length, finished: finished };
-  }
-
-  function changed() {
-    if (opts.onChange) opts.onChange(state());
-  }
-
   function mount(container, options) {
     host = container;
     opts = options || {};
   }
 
-  function open(at) {
-    if (at === 'done') {
-      checked = STEPS.map(function () { return true; });
-      finished = true;
-      changed();
-    } else if (typeof at === 'number') {
-      finished = false;
-      position = at;
-    }
-    if (root) {
-      if (at === 'done') renderDone();
-      else if (typeof at === 'number') render();
-      return;
-    }
+  function open() {
+    if (root) return;
     lastFocus = document.activeElement;
-    if (finished && at !== 'done') {
-      // A second look: start over, nothing checked.
-      finished = false;
-      checked = STEPS.map(function () { return false; });
-    }
-    if (typeof at !== 'number') position = Math.max(0, checked.indexOf(false));
+    position = 0;
+    finished = false;
+    checked = STEPS.map(function () { return false; });
 
     root = el(
       '<div class="bs">' +
@@ -212,8 +183,7 @@
     sheet.addEventListener('pointerup', onPointerUp);
     sheet.addEventListener('pointercancel', function () { swipe = null; });
     host.append(root);
-    if (finished) renderDone();
-    else render();
+    render();
     // Lay it out closed first, so adding is-open slides it in.
     void root.offsetWidth;
     root.classList.add('is-open');
@@ -226,7 +196,6 @@
     root = sheet = null;
     leaving.classList.remove('is-open');
     setTimeout(function () { leaving.remove(); }, 360);
-    changed();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   }
 
@@ -238,13 +207,11 @@
 
   function confirmStep() {
     checked[position] = true;
-    changed();
     // The next unchecked step after this one, else the first one left.
     var next = checked.indexOf(false, position + 1);
     if (next === -1) next = checked.indexOf(false);
     if (next === -1) {
       finished = true;
-      changed();
       renderDone();
     } else {
       go(next, next < position);
@@ -305,8 +272,7 @@
     var foot = root.querySelector('.bs-foot');
     foot.className = 'bs-foot is-stacked';
     foot.innerHTML =
-      '<button type="button" class="bs-primary" data-bs="start">Start Pumping</button>' +
-      '<button type="button" class="bs-link" data-bs="close">Back to Pump Control</button>';
+      '<button type="button" class="bs-primary" data-bs="done">Go to Pump Control</button>';
     foot.querySelector('.bs-primary').focus({ preventScroll: true });
   }
 
@@ -322,9 +288,9 @@
     if (action === 'close') close();
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
-    if (action === 'start') {
+    if (action === 'done') {
       close();
-      if (opts.onStart) opts.onStart();
+      if (opts.onDone) opts.onDone();
     }
   }
 
@@ -367,33 +333,5 @@
     else go(position - 1, true);
   }
 
-  function reset() {
-    if (root) {
-      root.remove();
-      root = sheet = null;
-    }
-    position = 0;
-    finished = false;
-    checked = STEPS.map(function () { return false; });
-    changed();
-  }
-
-  function setChecked(n) {
-    checked = STEPS.map(function (s, i) { return i < n; });
-    finished = n >= STEPS.length;
-    if (root) {
-      if (finished) renderDone();
-      else render();
-    }
-    changed();
-  }
-
-  window.BeforeStart = {
-    mount: mount,
-    open: open,
-    close: close,
-    reset: reset,
-    state: state,
-    setChecked: setChecked,
-  };
+  window.BeforeStart = { mount: mount, open: open, close: close };
 })();
