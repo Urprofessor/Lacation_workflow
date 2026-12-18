@@ -1,9 +1,9 @@
-/* Before Start: three checks before the first session on Air 1, shown as a
- * sheet once the pump has paired.
+/* Before Start: four checks before the first session on Air 1, shown as a
+ * sheet the first time she taps Start Pumping after the pump has paired.
  *
  * - Each step ends with her confirming the check ("Both vents are dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - Two steps carry a closed "Learn more" tip taken from the setup guide.
+ * - Three steps carry a closed "Learn more" tip taken from the setup guide.
  * - Leaving part way keeps her place: BeforeStart.state() says how many are
  *   checked, and open() picks up from the first unchecked step.
  * - Swipe or arrow keys move between steps; Escape closes.
@@ -114,6 +114,21 @@
         text: 'Install the silicone diaphragm and press the cap firmly into place.',
         image: 'assets/images/fit-diaphragm.png',
         alt: 'Pressing the silicone diaphragm and cap into place.',
+      },
+    },
+    {
+      id: 'pour',
+      title: 'Take the Motor Off Before Pouring',
+      text: 'After pumping, <strong>never pour milk with the motor attached.</strong> Separate the milk collector first, keep the flange upright and pour slowly.',
+      image: 'assets/images/pour-milk.png',
+      alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.',
+      confirm: 'Got it, motor off first',
+      checked: 'Motor off before pouring',
+      tip: {
+        title: 'Separating the milk collector',
+        text: 'Hold the protruding part and separate the milk collector from the main unit.',
+        image: 'assets/images/separate-collector.png',
+        alt: 'Holding the motor in one hand and pulling the milk collector away with the other.',
       },
     },
   ];
@@ -231,7 +246,9 @@
     var body = root.querySelector('.bs-body');
     body.innerHTML =
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
-        '<figure class="bs-art">' + ART[step.id] + '</figure>' +
+        '<figure class="bs-art">' +
+          (step.image ? '<img src="' + step.image + '" alt="' + step.alt + '">' : ART[step.id]) +
+        '</figure>' +
         '<h3>Step ' + (position + 1) + ': ' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
         (step.tip
