@@ -32,11 +32,14 @@
   var STEPS = [
     {
       id: 'motor',
-      title: 'Keep the Motor Away from Water',
-      text: 'Keep both vents dry: water in either one can burn out the motor and prevent the pump from starting. Wipe the motor clean, but <strong>never wash it with water.</strong>',
+      title: 'Keep the Motor Dry',
+      text: 'Water in either vent can burn out the motor. Wipe it clean, but <strong>never wash it with water.</strong>',
+      // Four pictures, two by two.
       images: [
-        { src: 'assets/images/vents.webp', alt: 'Front of the motor with the air inlet circled, and its back with the air outlet circled.' },
-        { src: 'assets/images/washable-parts.png', alt: 'The motor is non-washable, not to be washed or sterilized; the flange, collector, valve and diaphragm are washable.' },
+        { src: 'assets/images/washable.png', alt: 'Washable parts: the flange, collector, valve and diaphragm.' },
+        { src: 'assets/images/non-washable.png', alt: 'Non-washable: the motor, not to be washed or sterilized.' },
+        { src: 'assets/images/motor-back.webp', alt: 'Back of the motor with the air outlet circled.' },
+        { src: 'assets/images/motor-front.webp', alt: 'Front of the motor with the air inlet circled.' },
       ],
       confirm: 'Got it, no water on the motor',
       checked: 'Vents dry, motor never washed',
@@ -170,7 +173,7 @@
     var body = root.querySelector('.bs-body');
     body.innerHTML =
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
-        '<figure class="bs-art">' +
+        '<figure class="bs-art' + (step.images.length > 1 ? ' is-grid' : '') + '">' +
           step.images.map(function (img) {
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
