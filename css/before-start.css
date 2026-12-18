@@ -1,6 +1,5 @@
-/* Before Start: the four checks shown once the pump has paired, as a sheet
-   over Pump Control. Each step asks her to confirm the check; leaving part
-   way keeps her place. */
+/* Before Start: the three checks shown once the pump has paired, as a half
+   sheet over My Device. Each step asks her to confirm the check. */
 
 .bs {
   position: absolute;
@@ -135,6 +134,12 @@
   display: block;
   width: 100%;
   height: auto;
+}
+/* Two pictures in one step: one above the other. */
+.bs-art img + img {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #eadede;
 }
 
 .bs-step h3 {

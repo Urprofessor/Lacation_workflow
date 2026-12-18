@@ -1,10 +1,10 @@
-/* Before Start: four checks before the first session on Air 1, shown as a
+/* Before Start: three checks before the first session on Air 1, shown as a
  * half sheet once the pump has paired. Finishing them goes on to Pump
  * Control.
  *
- * - Each step ends with her confirming the check ("Both vents are dry"),
+ * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - Three steps carry a closed "Learn more" tip taken from the setup guide.
+ * - Each step carries a closed "Learn more" tip taken from the setup guide.
  * - Swipe or arrow keys move between steps; Escape closes.
  *
  * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens it
@@ -31,22 +31,15 @@
   // Air 1 demo; the other pictures and the tips from the setup guide.
   var STEPS = [
     {
-      id: 'vents',
-      title: 'Keep Both Vents Dry',
-      text: 'Water in either vent can burn out the motor and prevent the pump from starting.',
-      image: 'assets/images/vents.webp',
-      alt: 'Front of the motor with the air inlet circled, and its back with the air outlet circled.',
-      confirm: 'Both vents are dry',
-      checked: 'Both vents are dry',
-    },
-    {
       id: 'motor',
-      title: 'Wipe the Motor Clean',
-      text: 'Wipe the motor clean, but <strong>never wash it with water.</strong>',
-      confirm: 'Got it, wipe only',
-      image: 'assets/images/washable-parts.png',
-      alt: 'The motor is non-washable, not to be washed or sterilized; the flange, collector, valve and diaphragm are washable.',
-      checked: 'Motor wiped, never washed',
+      title: 'Keep the Motor Away from Water',
+      text: 'Keep both vents dry: water in either one can burn out the motor and prevent the pump from starting. Wipe the motor clean, but <strong>never wash it with water.</strong>',
+      images: [
+        { src: 'assets/images/vents.webp', alt: 'Front of the motor with the air inlet circled, and its back with the air outlet circled.' },
+        { src: 'assets/images/washable-parts.png', alt: 'The motor is non-washable, not to be washed or sterilized; the flange, collector, valve and diaphragm are washable.' },
+      ],
+      confirm: 'Got it, no water on the motor',
+      checked: 'Vents dry, motor never washed',
       tip: {
         title: 'Cleaning and sterilization methods',
         text: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
@@ -59,8 +52,7 @@
       title: 'Check the Diaphragm & Flange',
       text: 'Dry the inside of the diaphragm completely before assembly and use.',
       confirm: 'Diaphragm is dry',
-      image: 'assets/images/diaphragm-dry.webp',
-      alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.',
+      images: [{ src: 'assets/images/diaphragm-dry.webp', alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.' }],
       checked: 'Diaphragm dry before assembly',
       tip: {
         title: 'Taking the diaphragm out',
@@ -73,8 +65,7 @@
       id: 'pour',
       title: 'Take the Motor Off Before Pouring',
       text: 'After pumping, <strong>never pour milk with the motor attached.</strong> Separate the milk collector first, keep the flange upright and pour slowly.',
-      image: 'assets/images/pour-milk.png',
-      alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.',
+      images: [{ src: 'assets/images/pour-milk.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
       checked: 'Motor off before pouring',
       tip: {
@@ -180,7 +171,9 @@
     body.innerHTML =
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
         '<figure class="bs-art">' +
-          '<img src="' + step.image + '" alt="' + step.alt + '">' +
+          step.images.map(function (img) {
+            return '<img src="' + img.src + '" alt="' + img.alt + '">';
+          }).join('') +
         '</figure>' +
         '<h3>Step ' + (position + 1) + ': ' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
