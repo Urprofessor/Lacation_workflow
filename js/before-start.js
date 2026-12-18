@@ -16,7 +16,7 @@
   var DONE_ART =
     '<svg viewBox="0 0 150 150" aria-hidden="true">' +
     '<circle cx="75" cy="78" r="44" fill="#fbeff1"/>' +
-    '<circle cx="75" cy="78" r="30" fill="#770523"/>' +
+    '<circle cx="75" cy="78" r="30" fill="#4A0612"/>' +
     '<path d="M62 78.5l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<g stroke-linecap="round" stroke-width="4" fill="none">' +
     '<path d="M24 40l8 6" stroke="#f3a5b4"/><path d="M118 32l-5 9" stroke="#f6c36a"/>' +
@@ -33,7 +33,8 @@
     {
       id: 'motor',
       title: 'Keep the Motor Dry',
-      text: 'Water in either vent can burn out the motor. Wipe it clean, but <strong>never wash it with water.</strong>',
+      text: 'Water in either vent can burn out the motor.',
+      warning: 'Wipe it clean, but never wash it with water.',
       // Four pictures, two by two.
       images: [
         { src: 'assets/images/washable.png', alt: 'Washable parts: the flange, collector, valve and diaphragm.' },
@@ -67,7 +68,8 @@
     {
       id: 'pour',
       title: 'Take the Motor Off Before Pouring',
-      text: 'After pumping, <strong>never pour milk with the motor attached.</strong> Separate the milk collector first, keep the flange upright and pour slowly.',
+      text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
+      warning: 'Never pour milk with the motor attached.',
       images: [{ src: 'assets/images/pour-milk.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
       checked: 'Motor off before pouring',
@@ -81,6 +83,9 @@
   ];
 
   var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var ICON_QUESTION = 'assets/icons/question.png';
+  var ICON_ALERT = 'assets/icons/alert.png';
   var ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   var host, root, sheet, opts = {};
@@ -115,9 +120,13 @@
           '<header class="bs-head">' +
             '<button type="button" class="bs-close" data-bs="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
             '<h2 id="bs-title">Before Start</h2>' +
-            '<span class="bs-count" aria-hidden="true"></span>' +
           '</header>' +
-          '<nav class="bs-progress" aria-label="Checks"></nav>' +
+          // Step label, title and progress stay put; the step below scrolls.
+          '<div class="bs-top">' +
+            '<div class="bs-label"></div>' +
+            '<h3 class="bs-title"></h3>' +
+            '<nav class="bs-progress" aria-label="Checks"></nav>' +
+          '</div>' +
           '<div class="bs-body" aria-live="polite"></div>' +
           '<footer class="bs-foot"></footer>' +
         '</section>' +
@@ -167,7 +176,10 @@
 
   function render(fromLeft) {
     var step = STEPS[position];
-    root.querySelector('.bs-count').textContent = position + 1 + ' / ' + STEPS.length;
+    var top = root.querySelector('.bs-top');
+    top.classList.remove('is-done');
+    top.querySelector('.bs-label').textContent = 'Step ' + (position + 1);
+    top.querySelector('.bs-title').textContent = step.title;
     renderProgress(position);
 
     var body = root.querySelector('.bs-body');
@@ -178,12 +190,14 @@
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
         '</figure>' +
-        '<h3>Step ' + (position + 1) + ': ' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
+        (step.warning
+          ? '<div class="bs-warn"><img src="' + ICON_ALERT + '" alt=""><span>' + step.warning + '</span></div>'
+          : '') +
         (step.tip
-          ? '<details class="bs-tip"><summary><i aria-hidden="true">?</i>' + step.tip.title + '</summary>' +
-              '<div class="bs-tip__body"><p>' + step.tip.text + '</p>' +
-              '<img src="' + step.tip.image + '" alt="' + step.tip.alt + '" loading="lazy"></div></details>'
+          ? '<details class="bs-tip"><summary><img src="' + ICON_QUESTION + '" alt=""><span>' + step.tip.title + '</span>' + ICON_CHEVRON + '</summary>' +
+              '<div class="bs-tip__body"><div class="bs-tip__img"><img src="' + step.tip.image + '" alt="' + step.tip.alt + '" loading="lazy"></div>' +
+              '<p>' + step.tip.text + '</p></div></details>'
           : '') +
       '</article>';
     body.scrollTop = 0;
@@ -191,7 +205,7 @@
     var foot = root.querySelector('.bs-foot');
     foot.className = 'bs-foot';
     foot.innerHTML =
-      (position > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Previous</button>' : '') +
+      (position > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Back</button>' : '') +
       '<button type="button" class="bs-primary" data-bs="confirm">' +
         (checked[position] ? ICON_CHECK : '') + step.confirm +
       '</button>';
@@ -201,14 +215,15 @@
     var nav = root.querySelector('.bs-progress');
     nav.innerHTML = STEPS.map(function (s, i) {
       return '<button type="button" data-bs-step="' + i + '"' +
-        ' class="' + (checked[i] ? 'is-done' : '') + '"' +
+        // Checked or current is filled, as in the setup guide.
+        ' class="' + (checked[i] || i === current ? 'is-on' : '') + '"' +
         ' aria-label="Step ' + (i + 1) + ': ' + s.title + (checked[i] ? ', checked' : '') + '"' +
         (i === current ? ' aria-current="step"' : '') + '></button>';
     }).join('');
   }
 
   function renderDone() {
-    root.querySelector('.bs-count').textContent = '';
+    root.querySelector('.bs-top').classList.add('is-done');
     renderProgress(-1);
     root.querySelector('.bs-body').innerHTML =
       '<div class="bs-done">' + DONE_ART +
