@@ -185,6 +185,8 @@
     host.append(root);
     render();
     requestAnimationFrame(function () {
+      // Closed again before it could open.
+      if (!root) return;
       root.classList.add('is-open');
       sheet.focus({ preventScroll: true });
     });

@@ -1,0 +1,105 @@
+/* My Device and Pump Control: pictures of the Air 1 demo's pages, with their
+   buttons laid over them. A button's place is given on a 390 x 844 screen
+   (--x, --y, --w, --h) and scales with the picture. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f8f7f5;
+}
+.phone:not([data-screen='device']) .screen-device,
+.phone:not([data-screen='control']) .screen-control,
+.phone:not([data-screen='device']) .prototype-dock {
+  display: none;
+}
+
+.screen-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 543 / 1175;
+}
+.screen-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.screen-page > img + img {
+  position: absolute;
+  inset: 0;
+}
+
+.hot {
+  position: absolute;
+  left: calc(var(--x) / 390 * 100%);
+  top: calc(var(--y) / 844 * 100%);
+  width: calc(var(--w) / 390 * 100%);
+  height: calc(var(--h) / 844 * 100%);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r, 12px);
+  background: none;
+}
+.hot:active {
+  background: rgba(36, 15, 27, 0.06);
+}
+.hot:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Pump Control before and after she starts pumping. */
+.screen-control[data-state='idle'] .is-running,
+.screen-control[data-state='running'] .is-idle {
+  display: none;
+}
+
+/* ---------- Picking the guide up again ---------- */
+.pc-resume {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 104px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(36, 15, 27, 0.14);
+  text-align: left;
+}
+.pc-resume[hidden],
+.screen-control[data-state='running'] .pc-resume {
+  display: none;
+}
+.pc-resume__ring {
+  --done: 0;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand) calc(var(--done) * 1turn), #ead3d7 0);
+  -webkit-mask: radial-gradient(circle, transparent 10px, #000 11px);
+  mask: radial-gradient(circle, transparent 10px, #000 11px);
+}
+.pc-resume__text {
+  display: grid;
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pc-resume__text b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pc-resume__go {
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}

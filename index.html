@@ -5,63 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9f7f5">
   <title>Before Start · Air 1</title>
-  <link rel="stylesheet" href="css/pump-control.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/tabbar.css">
   <link rel="stylesheet" href="css/before-start.css">
 </head>
 <body>
   <main class="stage">
-    <!-- The phone: Pump Control right after the pump has paired. -->
-    <div class="phone" id="phone">
-      <div class="status-bar" aria-hidden="true">
-        <span>9:41</span>
-        <span class="status-bar__icons">
-          <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-          <svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><rect x="24" y="4" width="1.6" height="4" rx="0.8"/></svg>
-        </span>
-      </div>
+    <!-- The phone: My Device, then Pump Control right after the pump has
+         paired. Both pages are pictures of the Air 1 demo's pages, with
+         their buttons laid over them (positions on a 390 x 844 screen). -->
+    <div class="phone" id="phone" data-screen="device">
 
-      <section class="pc" aria-label="Pump Control">
-        <header class="pc-head">
-          <button type="button" class="pc-round" aria-label="Back">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <h1>Pump Control</h1>
-          <button type="button" class="pc-round" id="open-guide" aria-label="Before Start guide">
-            <svg viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5"/><path d="M9 8.5h5"/></svg>
-          </button>
-        </header>
-
-        <div class="pc-pumps">
-          <figure class="pc-pump">
-            <span class="pc-battery">L <b>80</b></span>
-            <img src="assets/images/pump-left.png" alt="Left pump" width="305" height="316">
-            <figcaption class="pc-time" data-time="L">00:00</figcaption>
-          </figure>
-          <figure class="pc-pump">
-            <span class="pc-battery">R <b>75</b></span>
-            <img src="assets/images/pump-right.png" alt="Right pump" width="305" height="316">
-            <figcaption class="pc-time" data-time="R">00:00</figcaption>
-          </figure>
+      <section class="screen screen-device" aria-label="My Device">
+        <div class="screen-page">
+          <img src="assets/images/my-device.jpg" alt="" width="543" height="1175">
+          <button type="button" class="hot" id="open-pump" style="--x:16; --y:122; --w:358; --h:279; --r:24px" aria-label="Breast Pump, Air 1, left 80%, right 75%"></button>
         </div>
+      </section>
 
-        <div class="pc-card">
-          <div class="pc-row">
-            <span class="pc-label">Program</span>
-            <span class="pc-value">Cozy Flow</span>
-          </div>
-          <div class="pc-modes" role="radiogroup" aria-label="Mode">
-            <button type="button" role="radio" aria-checked="true">Stimulation</button>
-            <button type="button" role="radio" aria-checked="false">Expression</button>
-            <button type="button" role="radio" aria-checked="false">Mixed</button>
-          </div>
-          <div class="pc-row">
-            <span class="pc-label">Level</span>
-            <span class="pc-level">
-              <button type="button" aria-label="Lower level" data-level="-1">−</button>
-              <output id="level">1</output>
-              <button type="button" aria-label="Raise level" data-level="1">+</button>
-            </span>
-          </div>
+      <section class="screen screen-control" aria-label="Pump Control" data-state="idle">
+        <div class="screen-page">
+          <img class="is-idle" src="assets/images/pump-control.jpg" alt="" width="543" height="1175">
+          <img class="is-running" src="assets/images/pump-control-running.jpg" alt="" width="543" height="1175">
+          <button type="button" class="hot" id="back-to-device" style="--x:16; --y:63; --w:44; --h:44; --r:50%" aria-label="Back"></button>
+          <button type="button" class="hot is-idle" id="start" style="--x:20; --y:763; --w:350; --h:56; --r:28px" aria-label="Start Pumping"></button>
+          <button type="button" class="hot is-running" id="end" style="--x:36; --y:753; --w:254; --h:55; --r:28px" aria-label="Hold to End"></button>
+          <button type="button" class="hot is-running" id="pause" style="--x:298; --y:753; --w:56; --h:56; --r:50%" aria-label="Pause"></button>
         </div>
 
         <!-- Shown when she leaves the guide part way: picks up where she stopped. -->
@@ -70,9 +40,32 @@
           <span class="pc-resume__text"><b>Before Start</b><span id="resume-count">0 of 3 checked</span></span>
           <span class="pc-resume__go">Continue</span>
         </button>
-
-        <button type="button" class="pc-start" id="start">Start Pumping</button>
       </section>
+
+      <!-- The tab bar and Cozie button, as in the Air 1 demo; on My Device only. -->
+      <div class="prototype-dock">
+        <nav aria-label="Main navigation">
+          <button type="button">
+            <span class="prototype-tab-icon"><img src="assets/tabbar/home-outline.svg" alt=""><img class="home-smile" src="assets/tabbar/home-smile.svg" alt=""><img class="selected-icon" src="assets/tabbar/home-selected.svg" alt=""></span>
+            Home
+          </button>
+          <button type="button" aria-current="page">
+            <span class="prototype-tab-icon"><img src="assets/tabbar/device-a.svg" alt=""><img src="assets/tabbar/device-b.svg" alt=""><img class="selected-icon" src="assets/tabbar/device-selected.svg" alt=""></span>
+            Device
+          </button>
+          <button type="button" disabled>
+            <span class="prototype-tab-icon"><img src="assets/tabbar/community-planet.svg" alt=""><img src="assets/tabbar/community-ring.svg" alt=""></span>
+            Community
+          </button>
+          <button type="button" disabled>
+            <span class="prototype-tab-icon"><img class="me-head" src="assets/tabbar/me-head.svg" alt=""><img class="me-body" src="assets/tabbar/me-body.svg" alt=""></span>
+            Me
+          </button>
+        </nav>
+        <button type="button" class="prototype-rabbit" aria-label="Cozie AI">
+          <img src="assets/tabbar/cozie-rabbit.svg" alt="">
+        </button>
+      </div>
     </div>
 
     <!-- Demo controls, outside the phone. -->
@@ -82,6 +75,6 @@
   </main>
 
   <script src="js/before-start.js"></script>
-  <script src="js/pump-control.js"></script>
+  <script src="js/screens.js"></script>
 </body>
 </html>
