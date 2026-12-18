@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/tabbar.css">
   <link rel="stylesheet" href="css/before-start.css">
+  <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
   <main class="stage">
@@ -68,13 +69,65 @@
       </div>
     </div>
 
-    <!-- Demo controls, outside the phone. -->
-    <nav class="demo-bar" aria-label="Demo">
-      <button type="button" id="replay">Start over</button>
-    </nav>
+    <!-- The demo's controls, beside the phone. -->
+    <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="false">Triggers</button>
+    <aside class="panel" id="panel" aria-label="演示控制">
+      <header class="panel-head">
+        <h2>演示控制</h2>
+        <button type="button" class="panel-close" data-close aria-label="关闭">×</button>
+      </header>
+      <div class="panel-status" id="panel-status" aria-live="polite"></div>
+
+      <section class="panel-group">
+        <h3>触发时机</h3>
+        <div class="panel-choice" role="radiogroup" aria-label="触发时机">
+          <button type="button" role="radio" data-setting="trigger" data-value="start">首次点 Start Pumping<br>（需求）</button>
+          <button type="button" role="radio" data-setting="trigger" data-value="enter">进入吸奶控制页<br>（Air 1 原型）</button>
+        </div>
+      </section>
+
+      <section class="panel-group">
+        <h3>没确认完时</h3>
+        <div class="panel-choice" role="radiogroup" aria-label="没确认完时">
+          <button type="button" role="radio" data-setting="repeat" data-value="until-done">每次都弹出</button>
+          <button type="button" role="radio" data-setting="repeat" data-value="once">只弹一次</button>
+        </div>
+        <p>改了设置后点“从头开始”，按新的方式走一遍。</p>
+      </section>
+
+      <section class="panel-group">
+        <h3>页面</h3>
+        <div class="panel-grid">
+          <button type="button" data-action="device">设备页</button>
+          <button type="button" data-action="control">吸奶控制页</button>
+          <button type="button" data-action="pumping" class="is-wide">吸奶中</button>
+        </div>
+      </section>
+
+      <section class="panel-group">
+        <h3>吸奶注意事项</h3>
+        <div class="panel-grid">
+          <button type="button" data-action="step-0">1 通气孔保持干燥</button>
+          <button type="button" data-action="step-1">2 主机不可水洗</button>
+          <button type="button" data-action="step-2">3 弹力碗不留液体</button>
+          <button type="button" data-action="step-3">4 不可带主机倒奶</button>
+          <button type="button" data-action="done">完成页</button>
+          <button type="button" data-action="left-part-way">中途关闭（2 / 4）</button>
+        </div>
+      </section>
+
+      <section class="panel-group">
+        <h3>状态</h3>
+        <div class="panel-grid">
+          <button type="button" data-action="start-over">从头开始</button>
+          <button type="button" data-action="confirmed">标记为已全部确认</button>
+        </div>
+      </section>
+    </aside>
   </main>
 
   <script src="js/before-start.js"></script>
   <script src="js/screens.js"></script>
+  <script src="js/panel.js"></script>
 </body>
 </html>

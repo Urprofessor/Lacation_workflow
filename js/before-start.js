@@ -9,6 +9,8 @@
  * - Swipe or arrow keys move between steps; Escape closes.
  *
  * Use: BeforeStart.mount(container, { onChange, onStart }); BeforeStart.open().
+ * For the demo's controls: open(step) opens at a step (0-based) or at
+ * 'done', and setChecked(n) marks the first n checks as done.
  * The container must be positioned; the sheet covers it. */
 (function () {
   'use strict';
@@ -166,15 +168,27 @@
     opts = options || {};
   }
 
-  function open() {
-    if (root) return;
+  function open(at) {
+    if (at === 'done') {
+      checked = STEPS.map(function () { return true; });
+      finished = true;
+      changed();
+    } else if (typeof at === 'number') {
+      finished = false;
+      position = at;
+    }
+    if (root) {
+      if (at === 'done') renderDone();
+      else if (typeof at === 'number') render();
+      return;
+    }
     lastFocus = document.activeElement;
-    if (finished) {
+    if (finished && at !== 'done') {
       // A second look: start over, nothing checked.
       finished = false;
       checked = STEPS.map(function () { return false; });
     }
-    position = Math.max(0, checked.indexOf(false));
+    if (typeof at !== 'number') position = Math.max(0, checked.indexOf(false));
 
     root = el(
       '<div class="bs">' +
@@ -198,13 +212,12 @@
     sheet.addEventListener('pointerup', onPointerUp);
     sheet.addEventListener('pointercancel', function () { swipe = null; });
     host.append(root);
-    render();
-    requestAnimationFrame(function () {
-      // Closed again before it could open.
-      if (!root) return;
-      root.classList.add('is-open');
-      sheet.focus({ preventScroll: true });
-    });
+    if (finished) renderDone();
+    else render();
+    // Lay it out closed first, so adding is-open slides it in.
+    void root.offsetWidth;
+    root.classList.add('is-open');
+    sheet.focus({ preventScroll: true });
   }
 
   function close() {
@@ -365,5 +378,22 @@
     changed();
   }
 
-  window.BeforeStart = { mount: mount, open: open, close: close, reset: reset, state: state };
+  function setChecked(n) {
+    checked = STEPS.map(function (s, i) { return i < n; });
+    finished = n >= STEPS.length;
+    if (root) {
+      if (finished) renderDone();
+      else render();
+    }
+    changed();
+  }
+
+  window.BeforeStart = {
+    mount: mount,
+    open: open,
+    close: close,
+    reset: reset,
+    state: state,
+    setChecked: setChecked,
+  };
 })();

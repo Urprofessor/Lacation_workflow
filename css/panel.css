@@ -1,0 +1,162 @@
+/* The demo's control panel. Beside the phone on a wide screen; on a narrow
+   one it folds behind a Triggers button, as in the Air 1 demo. */
+
+.panel {
+  width: 300px;
+  max-height: 844px;
+  overflow-y: auto;
+  padding: 18px 18px 20px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(36, 15, 27, 0.08), 0 12px 32px rgba(36, 15, 27, 0.08);
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 13px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.panel-close {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4efee;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.panel-status {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.panel-group {
+  margin-top: 18px;
+}
+.panel-group h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.panel-group p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.panel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.panel-grid .is-wide {
+  grid-column: 1 / -1;
+}
+.panel-grid button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+.panel-grid button:hover {
+  border-color: #d9c9cc;
+  background: #fbf8f7;
+}
+.panel-grid button:active {
+  background: #f4efee;
+}
+
+/* Choices: one of two. */
+.panel-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f4efee;
+}
+.panel-choice button {
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.panel-choice button[aria-checked='true'] {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(36, 15, 27, 0.12);
+}
+
+.panel-toggle {
+  display: none;
+}
+
+/* Side by side. */
+@media (min-width: 800px) {
+  .stage {
+    grid-auto-flow: column;
+    gap: 40px;
+  }
+}
+
+/* Too narrow for both: a Triggers button opens the panel over the page. */
+@media (max-width: 799px) {
+  .panel {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    z-index: 30;
+    width: auto;
+    max-width: 420px;
+    max-height: 78dvh;
+    margin-left: auto;
+    transform: translateY(calc(100% + 24px));
+    transition: transform 0.28s ease;
+  }
+  .panel-open .panel {
+    transform: none;
+  }
+  .panel-close {
+    display: block;
+  }
+  .panel-toggle {
+    position: fixed;
+    top: calc(112px + env(safe-area-inset-top));
+    right: 14px;
+    z-index: 29;
+    display: block;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #fbe3e8;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(36, 15, 27, 0.12);
+  }
+}
