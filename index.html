@@ -7,6 +7,7 @@
   <title>Before Start · Air 1</title>
   <link rel="stylesheet" href="css/page.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/pump-control.css">
   <link rel="stylesheet" href="css/tabbar.css">
   <link rel="stylesheet" href="css/before-start.css">
   <link rel="stylesheet" href="css/pairing.css">
@@ -14,9 +15,9 @@
 <body>
   <main class="stage">
     <!-- The phone: My Device, where Air 1 pairs and Before Start follows,
-         then Pump Control. Both pages are pictures of the Air 1 demo's
-         pages, with their buttons laid over them (positions on a 390 x 844
-         screen). -->
+         then Pump Control. My Device is a picture of the Air 1 demo's page
+         with its buttons laid over it (positions on a 390 x 844 screen);
+         Pump Control is built from the Air 1 Pro design. -->
     <div class="phone" id="phone" data-screen="device">
 
       <section class="screen screen-device" aria-label="My Device">
@@ -26,14 +27,105 @@
         </div>
       </section>
 
-      <section class="screen screen-control" aria-label="Pump Control" data-state="idle">
-        <div class="screen-page">
-          <img class="is-idle" src="assets/images/pump-control.jpg" alt="" width="543" height="1175">
-          <img class="is-running" src="assets/images/pump-control-running.jpg" alt="" width="543" height="1175">
-          <button type="button" class="hot" id="back-to-device" style="--x:16; --y:63; --w:44; --h:44; --r:50%" aria-label="Back"></button>
-          <button type="button" class="hot is-idle" id="start" style="--x:20; --y:763; --w:350; --h:56; --r:28px" aria-label="Start Pumping"></button>
-          <button type="button" class="hot is-running" id="end" style="--x:36; --y:753; --w:254; --h:55; --r:28px" aria-label="Hold to End"></button>
-          <button type="button" class="hot is-running" id="pause" style="--x:298; --y:753; --w:56; --h:56; --r:50%" aria-label="Pause"></button>
+      <!-- Pump Control, built from the Air 1 Pro design: mode and level for
+           each side, Sync to set both sides together. -->
+      <section class="screen screen-control pc" aria-label="Pump Control" data-sync="on">
+        <img class="pc-bg" src="assets/control/bg.svg" alt="">
+        <div class="pc-scroll">
+          <div class="pc-status" aria-hidden="true">
+            <span>9:41</span>
+            <svg viewBox="0 0 74 14"><path d="M1 10.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zM5.5 8a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM10 5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM14.5 3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z"/><path d="M31 4.2a9 9 0 0 1 12 0l-1.3 1.4a7 7 0 0 0-9.4 0zM33.3 6.7a5.6 5.6 0 0 1 7.4 0l-1.4 1.4a3.6 3.6 0 0 0-4.6 0zM35.6 9.2a2.2 2.2 0 0 1 2.8 0L37 10.8z"/><rect x="48.5" y="1.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="50.5" y="3.5" width="18" height="7" rx="2"/><path d="M72 5.2v3.6a2 2 0 0 0 0-3.6z" opacity=".4"/></svg>
+          </div>
+          <header class="pc-bar">
+            <button type="button" class="pc-glass" id="back-to-device" aria-label="Back"><img src="assets/control/back.svg" alt=""></button>
+            <h2>Pump Control</h2>
+            <button type="button" class="pc-glass" aria-label="Settings"><img src="assets/control/settings.svg" alt=""></button>
+          </header>
+
+          <div class="pc-body">
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <span class="pc-stat-head">L <span class="pc-battery"><img src="assets/control/battery.svg" alt=""><b>100</b></span></span>
+                <span class="pc-time">13:50</span>
+              </div>
+              <div class="pc-pumps" aria-hidden="true">
+                <span><img src="assets/control/pump.png" alt=""></span>
+                <span><img src="assets/control/pump.png" alt=""></span>
+              </div>
+              <div class="pc-stat">
+                <span class="pc-stat-head">R <span class="pc-battery"><img src="assets/control/battery.svg" alt=""><b>100</b></span></span>
+                <span class="pc-time">13:50</span>
+              </div>
+            </div>
+
+            <section class="pc-card pc-mode-card" aria-label="Mode">
+              <h3 class="pc-card-head">
+                <span class="pc-icon-mode" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                Mode
+                <img class="pc-more" src="assets/control/chevron.svg" alt="">
+              </h3>
+              <div class="pc-mode-row">
+            <div class="pc-modes" role="radiogroup" aria-label="Left mode" data-side="l">
+              <button type="button" class="pc-mode" role="radio" data-mode="stimulation"><img class="pc-mode-heart" src="assets/control/stimulation.svg" alt="">Stimulation</button>
+              <button type="button" class="pc-mode" role="radio" data-mode="expression"><span class="pc-mode-drop"><img class="pc-ring" src="assets/control/ring-track.svg" alt=""><img class="pc-ring" src="assets/control/ring-75.svg" alt=""><img class="pc-drop" src="assets/control/drop.svg" alt=""></span>Expression</button>
+              <button type="button" class="pc-mode" role="radio" data-mode="mixed"><img class="pc-mode-mixed" src="assets/control/mixed-left.svg" alt="">Mixed</button>
+            </div>
+                <div class="pc-sync">
+                  <button type="button" id="pc-sync" aria-pressed="true" aria-label="Sync both sides">
+                    <img class="is-on" src="assets/control/sync-on.svg" alt="">
+                    <img class="is-off" src="assets/control/sync-off.svg" alt="">
+                  </button>
+                  <span>Sync</span>
+                </div>
+            <div class="pc-modes" role="radiogroup" aria-label="Right mode" data-side="r">
+              <button type="button" class="pc-mode" role="radio" data-mode="stimulation"><img class="pc-mode-heart" src="assets/control/stimulation.svg" alt="">Stimulation</button>
+              <button type="button" class="pc-mode" role="radio" data-mode="expression"><span class="pc-mode-drop"><img class="pc-ring" src="assets/control/ring-track.svg" alt=""><img class="pc-ring" src="assets/control/ring-75.svg" alt=""><img class="pc-drop" src="assets/control/drop.svg" alt=""></span>Expression</button>
+              <button type="button" class="pc-mode" role="radio" data-mode="mixed"><img class="pc-mode-mixed" src="assets/control/mixed-right.svg" alt="">Mixed</button>
+            </div>
+              </div>
+            </section>
+
+            <section class="pc-card pc-level-card" aria-label="Level">
+              <h3 class="pc-card-head">
+                <img src="assets/control/gauge.svg" alt="">
+                Level <span class="pc-range">1~15</span>
+              </h3>
+              <div class="pc-level-row">
+            <div class="pc-side" data-side="l">
+              <span class="pc-col-label">L</span>
+              <div class="pc-scale" role="slider" tabindex="0" aria-label="Left level" aria-valuemin="1" aria-valuemax="15">
+                <div class="pc-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <span class="pc-level"></span>
+              </div>
+            </div>
+                <div class="pc-both">
+                  <span class="pc-col-label"><img src="assets/control/link.svg" alt="">Both</span>
+                  <div class="pc-both-track">
+                    <div class="pc-both-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <button type="button" class="pc-both-up" aria-label="Both sides up one level"></button>
+                    <button type="button" class="pc-both-down" aria-label="Both sides down one level"></button>
+                    <span class="pc-both-knob" aria-hidden="true"><img src="assets/control/stepper.svg" alt=""></span>
+                  </div>
+                </div>
+            <div class="pc-side" data-side="r">
+              <span class="pc-col-label">R</span>
+              <div class="pc-scale" role="slider" tabindex="0" aria-label="Right level" aria-valuemin="1" aria-valuemax="15">
+                <div class="pc-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <span class="pc-level"></span>
+              </div>
+            </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="pc-actions">
+          <div class="pc-action-row">
+            <button type="button" class="pc-round" aria-label="Pause left"><img src="assets/control/pause.svg" alt=""></button>
+            <button type="button" class="pc-stop" aria-label="Stop"><img src="assets/control/stop.svg" alt=""></button>
+            <button type="button" class="pc-round" aria-label="Pause right"><img src="assets/control/pause.svg" alt=""></button>
+          </div>
+          <span class="pc-home" aria-hidden="true"></span>
         </div>
       </section>
 
@@ -66,6 +158,7 @@
 
   <script src="js/pairing.js"></script>
   <script src="js/before-start.js"></script>
+  <script src="js/pump-control.js"></script>
   <script src="js/screens.js"></script>
 </body>
 </html>

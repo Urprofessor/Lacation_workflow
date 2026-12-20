@@ -1,0 +1,586 @@
+/* Pump Control, built from the Air 1 Pro design (Figma "设备控制-无IP"):
+   battery and time for each side, mode for each side with Sync between,
+   level for each side with Both between, and pause / stop at the foot.
+   Sizes are the design's, on a 402-wide frame; the cards stretch to fit. */
+
+.pc {
+  --pc-ink: #240f1b;
+  --pc-quiet: #9f969b;
+  --pc-wine: #770523;
+  --pc-wine-fill: linear-gradient(#770422, #b8545e);
+  --pc-font: 'Aeonik Soft Pro', var(--sans);
+
+  background: #f9f7f5;
+  color: var(--pc-ink);
+  font-family: var(--pc-font);
+  letter-spacing: 0.02em;
+}
+
+/* The warm glow behind the top of the page. */
+.pc-bg {
+  position: absolute;
+  top: -565px;
+  left: calc(50% - 425px);
+  width: 850px;
+  height: 880px;
+  pointer-events: none;
+}
+
+.pc-scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pc-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Status bar and toolbar ---------- */
+.pc-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: 4px 30px 0 52px;
+  letter-spacing: 0;
+}
+.pc-status span {
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 600;
+}
+.pc-status svg {
+  width: 74px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.pc-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 10px;
+}
+.pc-bar h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0;
+  text-align: center;
+}
+/* Liquid Glass - Small: a 44px glass circle around a 24px icon. */
+.pc-glass {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    1.25px 0 0 -0.75px #d0d0d0,
+    -1.25px 0 0 -0.75px #d0d0d0,
+    0 0 0 0.5px #e8e8e8,
+    0 8px 15px rgba(0, 0, 0, 0.02);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.pc-glass img {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- Body ---------- */
+.pc-body {
+  display: grid;
+  gap: 24px;
+  padding: 17px 16px 116px;
+}
+
+.pc-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pc-stat {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 120px;
+}
+.pc-stat-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.pc-battery {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27.33px;
+  height: 13.67px;
+}
+.pc-battery img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pc-battery b {
+  position: relative;
+  width: 25px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: 0;
+  text-align: center;
+}
+.pc-time {
+  font-size: 14px;
+  line-height: 18px;
+  opacity: 0.6;
+}
+.pc-pumps {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 90px;
+}
+/* Each cup is cropped out of the product picture as in the design. */
+.pc-pumps span {
+  position: relative;
+  flex: none;
+  width: 54.43px;
+  height: 60px;
+  overflow: hidden;
+}
+.pc-pumps img {
+  position: absolute;
+  top: -20.77%;
+  left: -47.08%;
+  width: 194.16%;
+  height: 163.93%;
+  max-width: none;
+}
+
+.pc-card {
+  border-radius: 24px;
+  background: #fff;
+}
+.pc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.pc-card-head img {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Mode ---------- */
+.pc-mode-card {
+  display: grid;
+  gap: 16px;
+  height: 300px;
+  padding: 16px;
+}
+.pc-card-head .pc-more {
+  margin-left: auto;
+  transform: rotate(180deg);
+}
+/* The mode icon: three rounded squares and one turned on its corner. */
+.pc-icon-mode {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.pc-icon-mode i {
+  position: absolute;
+  width: 5.46px;
+  height: 5.25px;
+  border: 1.25px solid currentColor;
+  border-radius: 1.74px;
+}
+.pc-icon-mode i:nth-child(1) {
+  top: 3.98px;
+  left: 3.17px;
+}
+.pc-icon-mode i:nth-child(2) {
+  top: 11.85px;
+  left: 3.17px;
+}
+.pc-icon-mode i:nth-child(3) {
+  top: 11.85px;
+  left: 11.36px;
+}
+.pc-icon-mode i:nth-child(4) {
+  top: 3.94px;
+  left: 11.41px;
+  width: 5.36px;
+  height: 5.36px;
+  transform: rotate(43.87deg) skewX(-2.26deg);
+}
+
+.pc-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pc-modes {
+  display: flex;
+  flex-direction: column;
+  width: 107px;
+  height: 229px;
+  padding: 4px;
+  border: 1px solid rgba(36, 15, 27, 0.03);
+  border-radius: 24px;
+  background: rgba(36, 15, 27, 0.04);
+}
+.pc-mode {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--pc-quiet);
+  font-size: 14px;
+  line-height: 18px;
+  transition: background 0.2s, color 0.2s;
+}
+.pc-mode[aria-checked='true'] {
+  gap: 4px;
+  background: #fff;
+  color: var(--pc-ink);
+  font-weight: 500;
+  filter: drop-shadow(0 4px 8px rgba(36, 15, 27, 0.08));
+}
+.pc-mode-heart {
+  width: 21.33px;
+  height: 18.67px;
+}
+.pc-mode-mixed {
+  width: 24px;
+  height: 24px;
+}
+/* Expression: the drop, ringed by its progress while it is the mode. */
+.pc-mode-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.pc-mode[aria-checked='true'] .pc-mode-drop {
+  width: 39px;
+  height: 39px;
+}
+.pc-drop {
+  width: 17.27px;
+  height: 20.57px;
+}
+.pc-ring {
+  position: absolute;
+  inset: 0;
+  width: 39px;
+  height: 39px;
+  display: none;
+}
+.pc-mode[aria-checked='true'] .pc-ring {
+  display: block;
+}
+
+.pc-sync {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 44px;
+  padding-top: 28px;
+}
+.pc-sync button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+.pc-sync img {
+  width: 20px;
+  height: 20px;
+}
+.pc-sync span {
+  font-size: 12px;
+  line-height: 18px;
+  opacity: 0.6;
+}
+.pc[data-sync='on'] .pc-sync button {
+  background: var(--pc-wine-fill);
+  box-shadow: none;
+}
+.pc[data-sync='on'] .pc-sync span {
+  color: var(--pc-wine);
+  font-weight: 500;
+  opacity: 1;
+}
+.pc[data-sync='on'] .pc-sync .is-off,
+.pc[data-sync='off'] .pc-sync .is-on {
+  display: none;
+}
+
+/* ---------- Level ---------- */
+.pc-level-card {
+  padding: 16px 20px;
+}
+.pc-range {
+  color: var(--pc-quiet);
+  font-weight: 400;
+  margin-left: -4px;
+}
+.pc-level-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  width: 298px;
+  max-width: 100%;
+  margin: 16px auto 5px;
+}
+.pc-side {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 12px;
+}
+.pc-col-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  opacity: 0.55;
+}
+.pc-col-label img {
+  width: 14px;
+  height: 14px;
+}
+
+/* One side's scale: 16 ticks, the pill at its level; tap or drag to set. */
+.pc-scale {
+  position: relative;
+  width: 70px;
+  height: 170px;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+.pc-ticks {
+  position: absolute;
+  inset: 0 19px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pc-ticks i {
+  height: 1.5px;
+  border-radius: 17px;
+  background: var(--pc-ink);
+  opacity: 0.1;
+}
+.pc-ticks i.is-major {
+  opacity: 0.3;
+}
+.pc-ticks i.is-on {
+  opacity: 1;
+}
+.pc-ticks i.is-on-minor {
+  background: #90253f;
+  opacity: 0.2;
+}
+.pc-level {
+  position: absolute;
+  left: 0;
+  top: var(--top, 102px);
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 36px;
+  border-radius: 1000px;
+  background: var(--pc-wine-fill);
+  box-shadow:
+    1.25px 0 0 0 #e6e6e6,
+    -1.25px 0 0 0 #e6e6e6;
+  filter: drop-shadow(0 10px 8px rgba(36, 15, 27, 0.1));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  transition: top 0.15s ease;
+}
+.pc-scale:focus-visible .pc-level {
+  outline: 2px solid var(--pc-wine);
+  outline-offset: 2px;
+}
+
+/* Both: a stepper that moves both sides a level at a time. */
+.pc-both {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 12px;
+  width: 84px;
+}
+.pc-both-track {
+  position: relative;
+  width: 84px;
+  height: 170px;
+  border-radius: 19px;
+  background: linear-gradient(rgba(36, 15, 27, 0.04), rgba(36, 15, 27, 0.06));
+}
+.pc-both-ticks {
+  position: absolute;
+  top: 21px;
+  left: 29px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 26px;
+  height: 128px;
+}
+.pc-both-ticks i {
+  height: 1.5px;
+  border-radius: 17px;
+  background: var(--pc-ink);
+  opacity: 0.3;
+}
+.pc-both-ticks i:nth-child(1) { width: 32px; }
+.pc-both-ticks i:nth-child(2) { width: 24px; }
+.pc-both-ticks i:nth-child(3) { width: 18px; }
+.pc-both-ticks i:nth-child(4) { width: 12px; opacity: 0.1; }
+.pc-both-ticks i:nth-child(5) { width: 14px; }
+.pc-both-ticks i:nth-child(6) { width: 8px; }
+.pc-both-ticks i:nth-child(7) { width: 4px; }
+.pc-both-up,
+.pc-both-down {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pc-both-up {
+  top: 0;
+  border-radius: 19px 19px 0 0;
+}
+.pc-both-down {
+  bottom: 0;
+  border-radius: 0 0 19px 19px;
+}
+.pc-both-up:active,
+.pc-both-down:active {
+  background: rgba(36, 15, 27, 0.04);
+}
+.pc-both-knob {
+  position: absolute;
+  top: 67px;
+  left: 7px;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 36px;
+  border-radius: 31px;
+  background: #fff;
+  box-shadow: 0 10px 16px rgba(36, 15, 27, 0.1);
+  pointer-events: none;
+}
+.pc-both-knob img {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Pause and stop ---------- */
+.pc-actions {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 36px 0;
+  background: linear-gradient(rgba(249, 247, 245, 0), #f9f7f5);
+}
+.pc-action-row {
+  display: flex;
+  gap: 40px;
+}
+.pc-round,
+.pc-stop {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 1000px;
+  box-shadow:
+    1.25px 0 0 0 #e6e6e6,
+    -1.25px 0 0 0 #e6e6e6,
+    0 8px 15px rgba(0, 0, 0, 0.02);
+}
+.pc-round {
+  flex: none;
+  width: 56px;
+  background: var(--pc-wine-fill);
+}
+.pc-stop {
+  flex: 1;
+  background: linear-gradient(#f8a5b1, #ffc5cf);
+}
+.pc-round img,
+.pc-stop img {
+  width: 24px;
+  height: 24px;
+}
+.pc-round:active,
+.pc-stop:active,
+.pc-glass:active,
+.pc-sync button:active {
+  opacity: 0.8;
+}
+.pc-home {
+  justify-self: center;
+  width: 144px;
+  height: 5px;
+  margin: 21px 0 8px;
+  border-radius: 100px;
+  background: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-level,
+  .pc-mode {
+    transition: none;
+  }
+}

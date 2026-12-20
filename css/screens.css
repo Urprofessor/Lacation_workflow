@@ -1,6 +1,7 @@
-/* My Device and Pump Control: pictures of the Air 1 demo's pages, with their
-   buttons laid over them. A button's place is given on a 390 x 844 screen
-   (--x, --y, --w, --h) and scales with the picture. */
+/* The screens. My Device is a picture of the Air 1 demo's page with its
+   buttons laid over it: a button's place is given on a 390 x 844 screen
+   (--x, --y, --w, --h) and scales with the picture. Pump Control is built
+   in pump-control.css. */
 
 .screen {
   position: absolute;
@@ -48,11 +49,5 @@
 .hot:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-}
-
-/* Pump Control before and after she starts pumping. */
-.screen-control[data-state='idle'] .is-running,
-.screen-control[data-state='running'] .is-idle {
-  display: none;
 }
 
