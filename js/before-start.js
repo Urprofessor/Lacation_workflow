@@ -7,9 +7,9 @@
  * - The first time a step shows, Cozie (the rabbit from the Air 1 demo,
  *   see cozie.js) fades in on the part of the picture the step is about,
  *   and says the step's line in a comic bubble, word by word. Then the
- *   bubble slides down into the paragraph under the title, she
- *   fades out and the confirm button fades in. A tap on her or
- *   the bubble skips to the end. The line is written copy, not generated.
+ *   bubble slides down into the paragraph under the title and she fades
+ *   out. The confirm button is there all along: she need not wait. A tap
+ *   on her or the bubble skips to the end. The line is written copy, not generated.
  * - The sheet is as tall as its tallest step, so it does not jump between
  *   steps or while a line streams.
  * - Swipe or arrow keys move between steps; Escape closes.
@@ -204,7 +204,7 @@
     foot.className = 'bs-foot';
     foot.innerHTML =
       (position > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Back</button>' : '') +
-      '<button type="button" class="bs-primary' + (speak ? ' is-waiting' : '') + '" data-bs="confirm">' +
+      '<button type="button" class="bs-primary" data-bs="confirm">' +
         (checked[position] ? ICON_CHECK : '') + step.confirm +
       '</button>';
 
@@ -271,7 +271,7 @@
     }, delay);
   }
 
-  // The bubble slides into the paragraph, she fades out, the button comes.
+  // The bubble slides into the paragraph and she fades out.
   function wrapUp(run, line) {
     if (run.ended) return;
     run.ended = true;
@@ -283,8 +283,6 @@
       reveal(line);
     }
     if (run.rabbit) run.rabbit.leave();
-    var confirm = root.querySelector('.bs-primary.is-waiting');
-    if (confirm) confirm.classList.remove('is-waiting');
   }
 
   function reveal(line) {
@@ -350,10 +348,7 @@
     if (e.key === 'ArrowRight') go(position + 1);
     if (e.key === 'ArrowLeft') go(position - 1, true);
     if (e.key === 'Tab') {
-      // Only buttons she can see: the confirm button waits while Cozie talks.
-      var items = Array.prototype.slice.call(sheet.querySelectorAll('button')).filter(function (b) {
-        return getComputedStyle(b).visibility !== 'hidden';
-      });
+      var items = Array.prototype.slice.call(sheet.querySelectorAll('button'));
       var first = items[0];
       var last = items[items.length - 1];
       if (!e.shiftKey && document.activeElement === last) {

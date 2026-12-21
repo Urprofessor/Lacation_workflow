@@ -275,10 +275,6 @@
   opacity: 0.8;
 }
 .bs-primary {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease,
-    visibility 0.3s;
   display: flex;
   flex: 1;
   justify-content: center;
@@ -297,12 +293,6 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-/* Waits, unseen, until Cozie has said the line. */
-.bs-primary.is-waiting {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(8px);
 }
 .bs-secondary {
   min-width: 110px;
