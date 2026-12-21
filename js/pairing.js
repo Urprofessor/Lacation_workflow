@@ -1,4 +1,4 @@
-/* Connect your pump: a pretend pairing of Air 1, as in the Air 1 demo. It
+/* Connect your pump: a pretend pairing of Air 1 Pro, as in the Air 1 demo. It
  * looks for the pump for a moment, then shows both sides connected and a
  * See setup guide button.
  *

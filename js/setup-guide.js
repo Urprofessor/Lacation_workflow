@@ -1,4 +1,4 @@
-/* Air One Setup: the full 7-step setup guide, opened from Before Start's
+/* Air 1 Pro Setup: the full 7-step setup guide, opened from Before Start's
  * "Full guide". Steps, videos, tips and layout follow the shipped setup
  * guide: Step N and its title over a 7-part progress bar, the step's video,
  * a card of tips under a "Moms asked" ribbon, and Back / Next.
@@ -23,7 +23,7 @@
           type: 'image',
           icon: 'question',
           title: "What's in the box",
-          body: "Inside the box, you'll find your Air One pump units, charging accessories, flange inserts, sizing tools, and setup guides.\nPlace all components on a clean surface and confirm everything is included before setup.",
+          body: "Inside the box, you'll find your Air 1 Pro pump units, charging accessories, flange inserts, sizing tools, and setup guides.\nPlace all components on a clean surface and confirm everything is included before setup.",
           images: ['01-unbox-inspect/tips1.png'],
         },
         {
@@ -147,7 +147,7 @@
           type: 'image',
           icon: 'question',
           title: 'Learn the control button',
-          body: 'Use the control buttons to switch modes, adjust suction levels, pause pumping, and check battery status.\nAir One begins in stimulation mode with light, fast suction to help trigger letdown.',
+          body: 'Use the control buttons to switch modes, adjust suction levels, pause pumping, and check battery status.\nAir 1 Pro begins in stimulation mode with light, fast suction to help trigger letdown.',
           images: ['07-first-session/step7tips1.png'],
         },
         {
@@ -195,7 +195,7 @@
         STATUS_BAR +
         '<header class="sg-head">' +
           '<button type="button" class="sg-close" data-sg="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
-          '<h2>Air One Setup</h2>' +
+          '<h2>Air 1 Pro Setup</h2>' +
         '</header>' +
         '<div class="sg-top">' +
           '<div class="sg-label"></div>' +

@@ -1,6 +1,6 @@
 /* The phone: My Device and Pump Control.
  *
- * Every time My Device opens, Air 1 pretends to pair (Connect your pump);
+ * Every time My Device opens, Air 1 Pro pretends to pair (Connect your pump);
  * See setup guide opens Before Start, and finishing it goes on to Pump
  * Control. The pump card also opens Pump Control. Back there returns to
  * My Device, which pairs again. */

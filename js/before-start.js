@@ -1,4 +1,4 @@
-/* Before Start: three checks before the first session on Air 1, shown as a
+/* Before Start: three checks before the first session on Air 1 Pro, shown as a
  * half sheet once the pump has paired. Finishing them goes on to Pump
  * Control.
  *
