@@ -16,6 +16,7 @@
       BeforeStart.open();
     },
   });
+  SetupGuide.mount(phone);
   BeforeStart.mount(phone, {
     onDone: function () {
       show('control');
@@ -25,6 +26,7 @@
   function show(screen) {
     clearTimeout(pairTimer);
     Pairing.close(true);
+    SetupGuide.close();
     BeforeStart.close();
     phone.dataset.screen = screen;
     if (screen === 'control') controlScroll.scrollTop = 0;

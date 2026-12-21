@@ -75,6 +75,36 @@
   color: var(--ink);
   transform: translateY(-50%);
 }
+/* Full guide: opens the full setup guide, top right. */
+.bs-guide {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--bs-wine);
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateY(-50%);
+}
+.bs-guide:active {
+  opacity: 0.8;
+}
+.bs-guide svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .bs-close svg {
   width: 18px;
   height: 18px;

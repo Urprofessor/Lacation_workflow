@@ -6,6 +6,8 @@
  *   not a bare Next, and the progress bar fills as she checks.
  * - Each step carries a closed "Learn more" tip taken from the setup guide.
  * - Swipe or arrow keys move between steps; Escape closes.
+ * - "Full guide" (top right) opens the full 7-step setup guide at the step
+ *   this check belongs to; closing it comes back here, nothing lost.
  *
  * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens it
  * from the first step, nothing checked.
@@ -32,6 +34,7 @@
   var STEPS = [
     {
       id: 'motor',
+      guide: 4, // Clean & Sanitize
       title: 'Keep the Motor Dry',
       text: 'Water in either vent can burn out the motor.',
       warning: 'Wipe it clean, but never wash it with water.',
@@ -47,12 +50,13 @@
       tip: {
         title: 'Cleaning and sterilization methods',
         text: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
-        image: 'assets/images/cleaning-methods.png',
+        image: 'assets/setup/04-clean-sanitize/step4tips2.png',
         alt: 'Rinsing parts under a tap, then boiling them, or using a microwave steam sterilizer bag.',
       },
     },
     {
       id: 'diaphragm',
+      guide: 3, // Disassemble Parts
       title: 'Check the Diaphragm & Flange',
       text: 'Dry the inside of the diaphragm completely before assembly and use.',
       confirm: 'Diaphragm is dry',
@@ -61,28 +65,30 @@
       tip: {
         title: 'Taking the diaphragm out',
         text: 'Remove the suction cup from the milk collector.',
-        image: 'assets/images/remove-diaphragm.png',
+        image: 'assets/setup/03-disassemble/step3tips3.png',
         alt: 'Lifting the silicone suction cup out of the milk collector.',
       },
     },
     {
       id: 'pour',
+      guide: 7, // First Session
       title: 'Take the Motor Off Before Pouring',
       text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
       warning: 'Never pour milk with the motor attached.',
-      images: [{ src: 'assets/images/pour-milk.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
+      images: [{ src: 'assets/setup/07-first-session/step7tips3.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
       checked: 'Motor off before pouring',
       tip: {
         title: 'Separating the milk collector',
         text: 'Hold the protruding part and separate the milk collector from the main unit.',
-        image: 'assets/images/separate-collector.png',
+        image: 'assets/setup/03-disassemble/step3tips2.png',
         alt: 'Holding the motor in one hand and pulling the milk collector away with the other.',
       },
     },
   ];
 
   var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var ICON_CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var ICON_QUESTION = 'assets/icons/question.png';
   var ICON_ALERT = 'assets/icons/alert.png';
@@ -120,6 +126,7 @@
           '<header class="bs-head">' +
             '<button type="button" class="bs-close" data-bs="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
             '<h2 id="bs-title">Before Start</h2>' +
+            '<button type="button" class="bs-guide" data-bs="guide">Full guide' + ICON_NEXT + '</button>' +
           '</header>' +
           // The progress stays put; the step below scrolls.
           '<div class="bs-top">' +
@@ -246,6 +253,9 @@
     }
     var action = t.getAttribute('data-bs');
     if (action === 'close') close();
+    if (action === 'guide' && window.SetupGuide) {
+      SetupGuide.open(finished ? 1 : STEPS[position].guide);
+    }
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
     if (action === 'done') {
