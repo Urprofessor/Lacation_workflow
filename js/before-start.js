@@ -4,11 +4,12 @@
  *
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - The first time a step shows, Cozie (the rabbit from the Air 1 demo)
- *   pops up on the picture's corner and the step's line streams in word by
- *   word in a bubble. Then she leaves, the bubble settles into plain text
- *   and the confirm button fades in. A tap on the line shows it all at
- *   once. The line is written copy, not generated.
+ * - The first time a step shows, Cozie (the rabbit from the Air 1 demo,
+ *   see cozie.js) fades in on the part of the picture the step is about,
+ *   and says the step's line in a comic bubble, word by word. Then the
+ *   bubble slides down into the paragraph under the title, she
+ *   fades out and the confirm button fades in. A tap on her or
+ *   the bubble skips to the end. The line is written copy, not generated.
  * - The sheet is as tall as its tallest step, so it does not jump between
  *   steps or while a line streams.
  * - Swipe or arrow keys move between steps; Escape closes.
@@ -37,6 +38,8 @@
         { src: 'assets/images/motor-front.webp', alt: 'Front of the motor with the air inlet circled.' },
       ],
       confirm: 'Got it, no water on the motor',
+      // By the air outlet.
+      cozie: { img: 2, x: 0.86, y: 0.82 },
     },
     {
       id: 'diaphragm',
@@ -45,6 +48,8 @@
       text: 'Dry the inside of the diaphragm completely before assembly and use.',
       confirm: 'Diaphragm is dry',
       images: [{ src: 'assets/images/diaphragm-dry.webp', alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.' }],
+      // Beside the wet diaphragm's cross.
+      cozie: { img: 0, x: 0.86, y: 0.88 },
     },
     {
       id: 'pour',
@@ -53,6 +58,8 @@
       text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
       images: [{ src: 'assets/setup/07-first-session/step7tips3.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
+      // Between the cross and the dripping milk.
+      cozie: { img: 0, x: 0.73, y: 0.92 },
     },
   ];
 
@@ -66,9 +73,8 @@
   var lastFocus = null;
   var swipe = null;
   var spoken = [];
-  var talk = null;
+  var scene = null;
 
-  var BUNNY = 'assets/tabbar/cozie-rabbit.svg';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(html) {
@@ -105,6 +111,8 @@
           '<div class="bs-body" aria-live="polite"></div>' +
           '<footer class="bs-foot"></footer>' +
         '</section>' +
+        // Cozie and her bubble, free to cross the sheet and its edge.
+        '<div class="cz-stage" aria-hidden="true"></div>' +
       '</div>'
     );
     sheet = root.querySelector('.bs-sheet');
@@ -123,7 +131,7 @@
 
   function close() {
     if (!root) return;
-    clearTimeout(talk);
+    endScene();
     var leaving = root;
     root = sheet = null;
     leaving.classList.remove('is-open');
@@ -151,39 +159,30 @@
     }
   }
 
-  // One step's picture, label, title and line. speak: the line comes in
-  // as hidden words for streaming, and Cozie sits on the picture.
-  function stepHtml(i, speak, fromLeft) {
+  // One step's picture, label, title and line. waiting: the line is
+  // there but unseen, until Cozie's bubble lands on it.
+  function stepHtml(i, waiting, fromLeft) {
     var step = STEPS[i];
-    var line = speak
-      ? '<p class="bs-say is-speaking" data-bs="skip">' +
-          '<span class="bs-sr">' + step.text + '</span>' +
-          '<span aria-hidden="true">' +
-            step.text.split(' ').map(function (w) { return '<span class="bs-w">' + w + ' </span>'; }).join('') +
-          '</span>' +
-        '</p>'
-      : '<p class="bs-say">' + step.text + '</p>';
     return (
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
         '<figure class="bs-art' + (step.images.length > 1 ? ' is-grid' : '') + '">' +
           step.images.map(function (img) {
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
-          (speak ? '<img class="bs-bunny" src="' + BUNNY + '" alt="" data-bs="skip">' : '') +
         '</figure>' +
         // Label and title under the picture, then the line.
         '<div class="bs-label">Step ' + (i + 1) + '</div>' +
         '<h3 class="bs-title">' + step.title + '</h3>' +
-        line +
+        '<p class="bs-say' + (waiting ? ' is-waiting' : '') + '">' + step.text + '</p>' +
       '</article>'
     );
   }
 
   function render(fromLeft, delay) {
     var step = STEPS[position];
-    var speak = !spoken[position];
+    var speak = !spoken[position] && !!window.Cozie;
     spoken[position] = true;
-    clearTimeout(talk);
+    endScene();
     renderProgress(position);
 
     var body = root.querySelector('.bs-body');
@@ -203,43 +202,107 @@
         (checked[position] ? ICON_CHECK : '') + step.confirm +
       '</button>';
 
-    if (speak) streamLine(delay || 250);
+    if (speak) playScene(delay || 320);
   }
 
-  // Shows the line a word at a time, about two seconds in all.
-  function streamLine(delay) {
-    var words = root.querySelectorAll('.bs-step .bs-w');
-    var gap = Math.max(60, Math.min(170, 2000 / words.length));
-    var i = 0;
-    function next() {
-      if (i > 0) words[i - 1].classList.remove('is-last');
-      words[i].classList.add('is-on', 'is-last');
-      i += 1;
-      talk = setTimeout(i < words.length ? next : finishLine, i < words.length ? gap : 400);
+  // ---------- Cozie's scene for the step on screen ----------
+
+  // A spot on a picture as a point on the stage: x and y are fractions of
+  // the area the picture is drawn in (pictures keep their shape).
+  function spotAt(spot) {
+    var img = root.querySelectorAll('.bs-step .bs-art img')[spot.img];
+    var stage = root.getBoundingClientRect();
+    var box = img.getBoundingClientRect();
+    var w = box.width;
+    var h = box.height;
+    if (img.naturalWidth && img.naturalHeight) {
+      var k = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+      w = img.naturalWidth * k;
+      h = img.naturalHeight * k;
     }
-    talk = setTimeout(next, delay);
+    return {
+      x: box.left - stage.left + (box.width - w) / 2 + w * spot.x,
+      y: box.top - stage.top + (box.height - h) / 2 + h * spot.y,
+    };
   }
 
-  // The whole line at once; Cozie leaves and the confirm button comes in.
-  function finishLine() {
-    clearTimeout(talk);
-    if (!root) return;
-    var line = root.querySelector('.bs-step .bs-say.is-speaking');
-    if (!line) return;
-    line.querySelectorAll('.bs-w').forEach(function (w) {
-      w.classList.add('is-on');
-      w.classList.remove('is-last');
-    });
-    line.classList.remove('is-speaking');
-    line.removeAttribute('data-bs');
-    var bunny = root.querySelector('.bs-step .bs-bunny');
-    if (bunny) {
-      bunny.removeAttribute('data-bs');
-      bunny.classList.add('is-leaving');
-      setTimeout(function () { bunny.remove(); }, 300);
+  // Where the bubble may go: inside the sheet, clear of its edges.
+  function bubbleBounds() {
+    var stage = root.getBoundingClientRect();
+    var box = sheet.getBoundingClientRect();
+    return {
+      left: box.left - stage.left + 12,
+      right: box.right - stage.left - 12,
+      top: box.top - stage.top + 10,
+      bottom: box.bottom - stage.top - 12,
+    };
+  }
+
+  // She fades in on her spot, says the line, then the bubble lands and
+  // she fades out.
+  function playScene(delay) {
+    var step = STEPS[position];
+    var stageEl = root.querySelector('.cz-stage');
+    var line = root.querySelector('.bs-step .bs-say');
+    var run = { ended: false, rabbit: null, bubble: null, timer: null };
+    scene = run;
+
+    run.timer = setTimeout(function () {
+      if (run.ended) return;
+      var spot = spotAt(step.cozie);
+      var rabbit = run.rabbit = Cozie.rabbit(stageEl);
+      rabbit.el.setAttribute('data-bs', 'skip');
+      rabbit.appear(spot).then(function () {
+        if (run.ended) return;
+        var bubble = run.bubble = Cozie.bubble(stageEl, step.text, bubbleBounds());
+        bubble.el.setAttribute('data-bs', 'skip');
+        bubble.place(spot);
+        rabbit.talk(true);
+        return bubble.stream();
+      }).then(function () {
+        if (!run.ended) wrapUp(run, line);
+      });
+    }, delay);
+  }
+
+  // The bubble slides into the paragraph, she fades out, the button comes.
+  function wrapUp(run, line) {
+    if (run.ended) return;
+    run.ended = true;
+    if (run.bubble) {
+      run.bubble.showAll();
+      run.bubble.land(line);
+      setTimeout(function () { reveal(line); }, 140);
+    } else {
+      reveal(line);
     }
+    if (run.rabbit) run.rabbit.leave();
     var confirm = root.querySelector('.bs-primary.is-waiting');
     if (confirm) confirm.classList.remove('is-waiting');
+  }
+
+  function reveal(line) {
+    if (!line.classList.contains('is-waiting')) return;
+    line.classList.remove('is-waiting');
+    line.classList.add('is-landed');
+  }
+
+  // A tap on her or the bubble: she flinches and it all wraps up at once.
+  function skipScene() {
+    if (!scene || scene.ended || !root) return;
+    clearTimeout(scene.timer);
+    if (scene.rabbit) scene.rabbit.poke();
+    wrapUp(scene, root.querySelector('.bs-step .bs-say'));
+  }
+
+  // Leaving the step: Cozie and the bubble go at once, the line stays.
+  function endScene() {
+    if (!scene) return;
+    scene.ended = true;
+    clearTimeout(scene.timer);
+    if (scene.rabbit) scene.rabbit.remove();
+    if (scene.bubble) scene.bubble.remove();
+    scene = null;
   }
 
   function renderProgress(current) {
@@ -264,11 +327,12 @@
     var action = t.getAttribute('data-bs');
     if (action === 'close') close();
     if (action === 'guide' && window.SetupGuide) {
+      skipScene();
       SetupGuide.open(STEPS[position].guide);
     }
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
-    if (action === 'skip') finishLine();
+    if (action === 'skip') skipScene();
   }
 
   function onKey(e) {
