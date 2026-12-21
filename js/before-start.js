@@ -246,6 +246,19 @@
 
   // She fades in on her spot, says the line, then the bubble lands and
   // she fades out.
+  // Resolves once the sheet has slid up and the step has slid in, so Cozie
+  // is placed where the picture ends up, even on a slow phone.
+  function settled() {
+    var moving = [root.querySelector('.bs-sheet'), root.querySelector('.bs-body > .bs-step')];
+    var animations = [];
+    moving.forEach(function (el) {
+      if (el && el.getAnimations) animations = animations.concat(el.getAnimations());
+    });
+    return Promise.all(animations.map(function (a) {
+      return a.finished.catch(function () {});
+    }));
+  }
+
   function playScene(delay) {
     var step = STEPS[position];
     var stageEl = root.querySelector('.cz-stage');
@@ -254,6 +267,10 @@
     scene = run;
 
     run.timer = setTimeout(function () {
+      settled().then(start);
+    }, delay);
+
+    function start() {
       if (run.ended) return;
       var spot = spotAt(step.cozie);
       var rabbit = run.rabbit = Cozie.rabbit(stageEl);
@@ -268,7 +285,7 @@
       }).then(function () {
         if (!run.ended) wrapUp(run, line);
       });
-    }, delay);
+    }
   }
 
   // The bubble slides into the paragraph and she fades out.

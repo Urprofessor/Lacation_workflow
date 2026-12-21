@@ -50,16 +50,72 @@ button {
   padding: 24px 0;
 }
 
+/* On a computer, an iPhone around the screen: a dark bezel, the side
+   buttons, the Dynamic Island and the home indicator. */
+.device {
+  --bezel: 12px;
+  position: relative;
+  padding: var(--bezel);
+  border-radius: 60px;
+  background: linear-gradient(150deg, #2c2c30 0%, #0e0e10 38%, #1c1c1f 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #3b3b40,
+    inset 0 0 0 4px #0a0a0b,
+    0 40px 80px rgba(36, 15, 27, 0.18),
+    0 8px 20px rgba(36, 15, 27, 0.12);
+}
+
+/* Action, volume up and down on the left; power on the right. */
+.device-btn {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1a1a1d, #3a3a3f);
+}
+.device-btn.is-action { left: -3px; top: 118px; height: 32px; }
+.device-btn.is-up { left: -3px; top: 176px; height: 60px; }
+.device-btn.is-down { left: -3px; top: 248px; height: 60px; }
+.device-btn.is-power {
+  right: -3px;
+  top: 206px;
+  height: 92px;
+  background: linear-gradient(270deg, #1a1a1d, #3a3a3f);
+}
+
+/* Over everything on the screen, sheets included, and never in the way. */
+.device-island,
+.device-homebar {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  pointer-events: none;
+}
+.device-island {
+  top: calc(var(--bezel) + 11px);
+  width: 122px;
+  height: 35px;
+  margin-left: -61px;
+  border-radius: 20px;
+  background: #000;
+}
+.device-homebar {
+  bottom: calc(var(--bezel) + 8px);
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.82);
+}
+
 .phone {
   position: relative;
   width: 390px;
   height: 844px;
   overflow: hidden;
+  /* Its layers stay under the island and the home indicator. */
+  isolation: isolate;
   border-radius: 48px;
   background: var(--page);
-  box-shadow:
-    0 0 0 10px #1d1a1b,
-    0 30px 60px rgba(36, 15, 27, 0.25);
 }
 
 /* The phone's status bar, on the pages built in HTML. */
@@ -82,8 +138,8 @@ button {
   fill: currentColor;
 }
 
-/* A real phone: the page is the phone. */
-@media (max-width: 480px) {
+/* A real phone, either way up: the page is the phone. */
+@media (max-width: 480px), (hover: none) and (pointer: coarse) and (max-width: 932px) {
   body {
     background: var(--page);
   }
@@ -91,11 +147,23 @@ button {
     display: block;
     padding: 0;
   }
+  /* Full width: the stage still centres its items, in block layout too. */
+  .device {
+    width: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .device-btn,
+  .device-island,
+  .device-homebar {
+    display: none;
+  }
   .phone {
     width: 100%;
     height: 100dvh;
     border-radius: 0;
-    box-shadow: none;
   }
 }
 

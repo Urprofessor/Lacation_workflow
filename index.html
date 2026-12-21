@@ -19,7 +19,13 @@
     <!-- The phone: My Device, where Air 1 Pro pairs and Before Start follows,
          then Pump Control. My Device is a picture of the Air 1 demo's page
          with its buttons laid over it (positions on a 390 x 844 screen);
-         Pump Control is built from the Air 1 Pro design. -->
+         Pump Control is built from the Air 1 Pro design. On a computer an
+         iPhone is drawn around it; on a phone the page is the phone. -->
+    <div class="device">
+    <span class="device-btn is-action" aria-hidden="true"></span>
+    <span class="device-btn is-up" aria-hidden="true"></span>
+    <span class="device-btn is-down" aria-hidden="true"></span>
+    <span class="device-btn is-power" aria-hidden="true"></span>
     <div class="phone" id="phone" data-screen="device">
 
       <section class="screen screen-device" aria-label="My Device">
@@ -155,6 +161,9 @@
           <img src="assets/tabbar/cozie-rabbit.svg" alt="">
         </button>
       </div>
+    </div>
+    <span class="device-island" aria-hidden="true"></span>
+    <span class="device-homebar" aria-hidden="true"></span>
     </div>
   </main>
 
