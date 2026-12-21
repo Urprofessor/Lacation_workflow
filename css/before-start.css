@@ -265,76 +265,13 @@
   background: #fff;
   color: #1a2746;
 }
-.bs-foot.is-stacked {
-  flex-direction: column;
-}
-
-/* ---------- All set ---------- */
-.bs-done {
-  display: grid;
-  justify-items: center;
-  padding-top: 4px;
-  text-align: center;
-  animation: bs-in 0.28s ease both;
-}
-.bs-done svg {
-  width: 140px;
-  height: 140px;
-}
-.bs-done h3 {
-  margin: 4px 0 0;
-  color: var(--bs-title);
-  font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.bs-done > p {
-  margin: 8px 0 0;
-  color: var(--bs-text);
-  font-size: 14px;
-  line-height: 1.55;
-}
-.bs-checked {
-  display: grid;
-  width: 100%;
-  margin: 18px 0 0;
-  padding: 0 20px;
-  border-radius: 20px;
-  background: #fff;
-  list-style: none;
-  text-align: left;
-}
-.bs-checked li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-}
-.bs-checked li + li {
-  border-top: 1px solid var(--bs-rule);
-}
-.bs-checked li::before {
-  content: '';
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--bs-wine)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 16px no-repeat;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .bs-sheet,
   .bs-scrim {
     transition: none;
   }
-  .bs-step,
-  .bs-done {
+  .bs-step {
     animation: none;
   }
 }

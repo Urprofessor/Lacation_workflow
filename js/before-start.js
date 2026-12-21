@@ -1,6 +1,6 @@
 /* Before Start: three checks before the first session on Air 1 Pro, shown as a
- * half sheet once the pump has paired. Finishing them goes on to Pump
- * Control.
+ * half sheet once the pump has paired. Confirming the last one goes
+ * straight on to Pump Control.
  *
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
@@ -13,20 +13,6 @@
  * The container must be positioned; the sheet covers it. */
 (function () {
   'use strict';
-
-  var DONE_ART =
-    '<svg viewBox="0 0 150 150" aria-hidden="true">' +
-    '<circle cx="75" cy="78" r="44" fill="#fbeff1"/>' +
-    '<circle cx="75" cy="78" r="30" fill="#4A0612"/>' +
-    '<path d="M62 78.5l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<g stroke-linecap="round" stroke-width="4" fill="none">' +
-    '<path d="M24 40l8 6" stroke="#f3a5b4"/><path d="M118 32l-5 9" stroke="#f6c36a"/>' +
-    '<path d="M128 92l9 2" stroke="#a9c8ef"/><path d="M20 104l9-3" stroke="#b9dcb0"/>' +
-    '<path d="M50 20l2 9" stroke="#c6b2ea"/><path d="M104 132l6 6" stroke="#f3a5b4"/>' +
-    '</g>' +
-    '<circle cx="36" cy="130" r="3.5" fill="#f6c36a"/><circle cx="132" cy="58" r="3" fill="#f3a5b4"/>' +
-    '<circle cx="94" cy="16" r="3" fill="#a9c8ef"/>' +
-    '</svg>';
 
   // Steps: titles, captions and the vents and diaphragm pictures as in the
   // Air 1 demo; the other pictures from the setup guide.
@@ -44,7 +30,6 @@
         { src: 'assets/images/motor-front.webp', alt: 'Front of the motor with the air inlet circled.' },
       ],
       confirm: 'Got it, no water on the motor',
-      checked: 'Vents dry, motor never washed',
     },
     {
       id: 'diaphragm',
@@ -53,7 +38,6 @@
       text: 'Dry the inside of the diaphragm completely before assembly and use.',
       confirm: 'Diaphragm is dry',
       images: [{ src: 'assets/images/diaphragm-dry.webp', alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.' }],
-      checked: 'Diaphragm dry before assembly',
     },
     {
       id: 'pour',
@@ -62,7 +46,6 @@
       text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
       images: [{ src: 'assets/setup/07-first-session/step7tips3.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
-      checked: 'Motor off before pouring',
     },
   ];
 
@@ -73,7 +56,6 @@
   var host, root, sheet, opts = {};
   var position = 0;
   var checked = STEPS.map(function () { return false; });
-  var finished = false;
   var lastFocus = null;
   var swipe = null;
 
@@ -92,7 +74,6 @@
     if (root) return;
     lastFocus = document.activeElement;
     position = 0;
-    finished = false;
     checked = STEPS.map(function () { return false; });
 
     root = el(
@@ -148,8 +129,9 @@
     var next = checked.indexOf(false, position + 1);
     if (next === -1) next = checked.indexOf(false);
     if (next === -1) {
-      finished = true;
-      renderDone();
+      // All three checked: on to Pump Control, no done screen.
+      close();
+      if (opts.onDone) opts.onDone();
     } else {
       go(next, next < position);
     }
@@ -194,42 +176,21 @@
     }).join('');
   }
 
-  function renderDone() {
-    renderProgress(-1);
-    root.querySelector('.bs-body').innerHTML =
-      '<div class="bs-done">' + DONE_ART +
-        '<h3>You’re all set!</h3>' +
-        '<p>Your pump is ready for its first session.</p>' +
-        '<ul class="bs-checked">' +
-          STEPS.map(function (s) { return '<li>' + s.checked + '</li>'; }).join('') +
-        '</ul>' +
-      '</div>';
-    var foot = root.querySelector('.bs-foot');
-    foot.className = 'bs-foot is-stacked';
-    foot.innerHTML =
-      '<button type="button" class="bs-primary" data-bs="done">Go to Pump Control</button>';
-    foot.querySelector('.bs-primary').focus({ preventScroll: true });
-  }
-
   function onClick(e) {
     var t = e.target.closest('[data-bs], [data-bs-step]');
     if (!t) return;
     if (t.hasAttribute('data-bs-step')) {
       var i = Number(t.getAttribute('data-bs-step'));
-      if (!finished) go(i, i < position);
+      go(i, i < position);
       return;
     }
     var action = t.getAttribute('data-bs');
     if (action === 'close') close();
     if (action === 'guide' && window.SetupGuide) {
-      SetupGuide.open(finished ? 1 : STEPS[position].guide);
+      SetupGuide.open(STEPS[position].guide);
     }
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
-    if (action === 'done') {
-      close();
-      if (opts.onDone) opts.onDone();
-    }
   }
 
   function onKey(e) {
@@ -238,10 +199,8 @@
       close();
       return;
     }
-    if (!finished) {
-      if (e.key === 'ArrowRight') go(position + 1);
-      if (e.key === 'ArrowLeft') go(position - 1, true);
-    }
+    if (e.key === 'ArrowRight') go(position + 1);
+    if (e.key === 'ArrowLeft') go(position - 1, true);
     if (e.key === 'Tab') {
       var items = Array.prototype.slice.call(sheet.querySelectorAll('button'));
       var first = items[0];
@@ -257,7 +216,7 @@
   }
 
   function onPointerDown(e) {
-    if (finished || e.target.closest('button')) return;
+    if (e.target.closest('button')) return;
     swipe = { x: e.clientX, y: e.clientY };
   }
 
