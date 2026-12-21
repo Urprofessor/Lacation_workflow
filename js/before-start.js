@@ -4,7 +4,6 @@
  *
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - Each step carries a closed "Learn more" tip taken from the setup guide.
  * - Swipe or arrow keys move between steps; Escape closes.
  * - "Full guide" (top right) opens the full 7-step setup guide at the step
  *   this check belongs to; closing it comes back here, nothing lost.
@@ -30,14 +29,13 @@
     '</svg>';
 
   // Steps: titles, captions and the vents and diaphragm pictures as in the
-  // Air 1 demo; the other pictures and the tips from the setup guide.
+  // Air 1 demo; the other pictures from the setup guide.
   var STEPS = [
     {
       id: 'motor',
       guide: 4, // Clean & Sanitize
       title: 'Keep the Motor Dry',
       text: 'Water in either vent can burn out the motor.',
-      warning: 'Wipe it clean, but never wash it with water.',
       // Four pictures, two by two.
       images: [
         { src: 'assets/images/washable.png', alt: 'Washable parts: the flange, collector, valve and diaphragm.' },
@@ -47,12 +45,6 @@
       ],
       confirm: 'Got it, no water on the motor',
       checked: 'Vents dry, motor never washed',
-      tip: {
-        title: 'Cleaning and sterilization methods',
-        text: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
-        image: 'assets/setup/04-clean-sanitize/step4tips2.png',
-        alt: 'Rinsing parts under a tap, then boiling them, or using a microwave steam sterilizer bag.',
-      },
     },
     {
       id: 'diaphragm',
@@ -62,36 +54,20 @@
       confirm: 'Diaphragm is dry',
       images: [{ src: 'assets/images/diaphragm-dry.webp', alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.' }],
       checked: 'Diaphragm dry before assembly',
-      tip: {
-        title: 'Taking the diaphragm out',
-        text: 'Remove the suction cup from the milk collector.',
-        image: 'assets/setup/03-disassemble/step3tips3.png',
-        alt: 'Lifting the silicone suction cup out of the milk collector.',
-      },
     },
     {
       id: 'pour',
       guide: 7, // First Session
       title: 'Take the Motor Off Before Pouring',
       text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
-      warning: 'Never pour milk with the motor attached.',
       images: [{ src: 'assets/setup/07-first-session/step7tips3.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
       confirm: 'Got it, motor off first',
       checked: 'Motor off before pouring',
-      tip: {
-        title: 'Separating the milk collector',
-        text: 'Hold the protruding part and separate the milk collector from the main unit.',
-        image: 'assets/setup/03-disassemble/step3tips2.png',
-        alt: 'Holding the motor in one hand and pulling the milk collector away with the other.',
-      },
     },
   ];
 
   var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  var ICON_CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  var ICON_QUESTION = 'assets/icons/question.png';
-  var ICON_ALERT = 'assets/icons/alert.png';
   var ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   var host, root, sheet, opts = {};
@@ -195,14 +171,6 @@
         '<div class="bs-label">Step ' + (position + 1) + '</div>' +
         '<h3 class="bs-title">' + step.title + '</h3>' +
         '<p>' + step.text + '</p>' +
-        (step.warning
-          ? '<div class="bs-warn"><img src="' + ICON_ALERT + '" alt=""><span>' + step.warning + '</span></div>'
-          : '') +
-        (step.tip
-          ? '<details class="bs-tip"><summary><img src="' + ICON_QUESTION + '" alt=""><span>' + step.tip.title + '</span>' + ICON_CHEVRON + '</summary>' +
-              '<div class="bs-tip__body"><div class="bs-tip__img"><img src="' + step.tip.image + '" alt="' + step.tip.alt + '" loading="lazy"></div>' +
-              '<p>' + step.tip.text + '</p></div></details>'
-          : '') +
       '</article>';
     body.scrollTop = 0;
 
@@ -270,12 +238,12 @@
       close();
       return;
     }
-    if (!finished && !e.target.closest('summary')) {
+    if (!finished) {
       if (e.key === 'ArrowRight') go(position + 1);
       if (e.key === 'ArrowLeft') go(position - 1, true);
     }
     if (e.key === 'Tab') {
-      var items = Array.prototype.slice.call(sheet.querySelectorAll('button, summary'));
+      var items = Array.prototype.slice.call(sheet.querySelectorAll('button'));
       var first = items[0];
       var last = items[items.length - 1];
       if (!e.shiftKey && document.activeElement === last) {
@@ -289,7 +257,7 @@
   }
 
   function onPointerDown(e) {
-    if (finished || e.target.closest('button, summary')) return;
+    if (finished || e.target.closest('button')) return;
     swipe = { x: e.clientX, y: e.clientY };
   }
 
