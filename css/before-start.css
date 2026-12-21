@@ -230,6 +230,11 @@
   max-height: none;
   object-fit: contain;
 }
+/* The first picture leads: two rows tall on the left, the others stacked
+   beside it. */
+.bs-art.is-lead img:first-child {
+  grid-row: span 2;
+}
 
 /* The step's line. While Cozie says it in her bubble it waits unseen (but
    read out); her bubble lands on it and it fades up into place. */

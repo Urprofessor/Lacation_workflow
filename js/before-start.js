@@ -56,10 +56,16 @@
       guide: 7, // First Session
       title: 'Take the Motor Off Before Pouring',
       text: 'After pumping, separate the milk collector first, keep the flange upright and pour slowly.',
-      images: [{ src: 'assets/setup/07-first-session/step7tips3.png', alt: 'Pouring from the milk collector on its own is marked right; pouring with the motor still attached, milk leaking, is marked wrong.' }],
+      // The right way large on the left, the two wrong ways stacked beside it.
+      lead: true,
+      images: [
+        { src: 'assets/images/pour-right.webp', alt: 'Right: the milk collector on its own, flange upright, pouring into the bottle.' },
+        { src: 'assets/images/pour-motor-on.webp', alt: 'Wrong: pouring with the motor still attached, milk leaking.' },
+        { src: 'assets/images/pour-curved-up.png', alt: 'Wrong: curved side up, the plug blocks the flow and milk misses the bottle.' },
+      ],
       confirm: 'Got it, motor off first',
-      // Between the cross and the dripping milk.
-      cozie: { img: 0, x: 0.73, y: 0.92 },
+      // Beside the curved-side-up cross.
+      cozie: { img: 2, x: 0.9, y: 0.93 },
     },
   ];
 
@@ -165,7 +171,7 @@
     var step = STEPS[i];
     return (
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
-        '<figure class="bs-art' + (step.images.length > 1 ? ' is-grid' : '') + '">' +
+        '<figure class="bs-art' + (step.images.length > 1 ? ' is-grid' : '') + (step.lead ? ' is-lead' : '') + '">' +
           step.images.map(function (img) {
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
