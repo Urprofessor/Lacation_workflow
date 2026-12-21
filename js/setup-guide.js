@@ -3,9 +3,9 @@
  * guide: Step N and its title over a 7-part progress bar, the step's video,
  * a card of tips under a "Moms asked" ribbon, and Back / Next.
  *
- * Use: SetupGuide.mount(container); SetupGuide.open(step, { onClose })
- * opens it full screen at that step (1-7). Closing it, or Finish on the last
- * step, calls onClose. */
+ * Use: SetupGuide.mount(container); SetupGuide.open(step, { onClose, onFinish })
+ * opens it full screen at that step (1-7). Finish on the last step calls
+ * onFinish; closing it any other way calls onClose. */
 (function () {
   'use strict';
 
@@ -215,14 +215,18 @@
     root.focus({ preventScroll: true });
   }
 
-  function close() {
+  function close(finished) {
     if (!root) return;
     var video = root.querySelector('video');
     if (video) video.pause();
     root.remove();
     root = null;
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
-    if (opts.onClose) opts.onClose();
+    if (finished === true) {
+      if (opts.onFinish) opts.onFinish();
+    } else if (opts.onClose) {
+      opts.onClose();
+    }
   }
 
   function go(i) {
@@ -354,7 +358,7 @@
     if (action === 'close') close();
     if (action === 'back') go(current - 1);
     if (action === 'next') {
-      if (current === STEPS.length - 1) close();
+      if (current === STEPS.length - 1) close(true);
       else go(current + 1);
     }
     if (action === 'tip') {

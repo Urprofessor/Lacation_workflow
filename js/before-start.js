@@ -14,7 +14,8 @@
  *   steps or while a line streams.
  * - Swipe or arrow keys move between steps; Escape closes.
  * - "Full guide" (top right) opens the full 7-step setup guide at the step
- *   this check belongs to; closing it comes back here, nothing lost.
+ *   this check belongs to; closing it comes back here, nothing lost, and
+ *   Finish on its last step goes straight on to Pump Control.
  *
  * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens it
  * from the first step, nothing checked.
@@ -151,6 +152,11 @@
     render(fromLeft);
   }
 
+  function finish() {
+    close();
+    if (opts.onDone) opts.onDone();
+  }
+
   function confirmStep() {
     checked[position] = true;
     // The next unchecked step after this one, else the first one left.
@@ -158,8 +164,7 @@
     if (next === -1) next = checked.indexOf(false);
     if (next === -1) {
       // All three checked: on to Pump Control, no done screen.
-      close();
-      if (opts.onDone) opts.onDone();
+      finish();
     } else {
       go(next, next < position);
     }
@@ -349,7 +354,9 @@
     if (action === 'close') close();
     if (action === 'guide' && window.SetupGuide) {
       skipScene();
-      SetupGuide.open(STEPS[position].guide);
+      // Closing the guide comes back here; finishing it goes straight on to
+      // Pump Control, as checking all three does.
+      SetupGuide.open(STEPS[position].guide, { onFinish: finish });
     }
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
