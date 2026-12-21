@@ -4,6 +4,13 @@
  *
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
+ * - The first time a step shows, Cozie (the rabbit from the Air 1 demo)
+ *   pops up on the picture's corner and the step's line streams in word by
+ *   word in a bubble. Then she leaves, the bubble settles into plain text
+ *   and the confirm button fades in. A tap on the line shows it all at
+ *   once. The line is written copy, not generated.
+ * - The sheet is as tall as its tallest step, so it does not jump between
+ *   steps or while a line streams.
  * - Swipe or arrow keys move between steps; Escape closes.
  * - "Full guide" (top right) opens the full 7-step setup guide at the step
  *   this check belongs to; closing it comes back here, nothing lost.
@@ -58,6 +65,11 @@
   var checked = STEPS.map(function () { return false; });
   var lastFocus = null;
   var swipe = null;
+  var spoken = [];
+  var talk = null;
+
+  var BUNNY = 'assets/tabbar/cozie-rabbit.svg';
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(html) {
     var t = document.createElement('template');
@@ -75,6 +87,7 @@
     lastFocus = document.activeElement;
     position = 0;
     checked = STEPS.map(function () { return false; });
+    spoken = STEPS.map(function () { return reduceMotion; });
 
     root = el(
       '<div class="bs">' +
@@ -101,7 +114,7 @@
     sheet.addEventListener('pointerup', onPointerUp);
     sheet.addEventListener('pointercancel', function () { swipe = null; });
     host.append(root);
-    render();
+    render(false, 450);
     // Lay it out closed first, so adding is-open slides it in.
     void root.offsetWidth;
     root.classList.add('is-open');
@@ -110,6 +123,7 @@
 
   function close() {
     if (!root) return;
+    clearTimeout(talk);
     var leaving = root;
     root = sheet = null;
     leaving.classList.remove('is-open');
@@ -137,32 +151,95 @@
     }
   }
 
-  function render(fromLeft) {
-    var step = STEPS[position];
-    renderProgress(position);
-
-    var body = root.querySelector('.bs-body');
-    body.innerHTML =
+  // One step's picture, label, title and line. speak: the line comes in
+  // as hidden words for streaming, and Cozie sits on the picture.
+  function stepHtml(i, speak, fromLeft) {
+    var step = STEPS[i];
+    var line = speak
+      ? '<p class="bs-say is-speaking" data-bs="skip">' +
+          '<span class="bs-sr">' + step.text + '</span>' +
+          '<span aria-hidden="true">' +
+            step.text.split(' ').map(function (w) { return '<span class="bs-w">' + w + ' </span>'; }).join('') +
+          '</span>' +
+        '</p>'
+      : '<p class="bs-say">' + step.text + '</p>';
+    return (
       '<article class="bs-step' + (fromLeft ? ' from-left' : '') + '">' +
         '<figure class="bs-art' + (step.images.length > 1 ? ' is-grid' : '') + '">' +
           step.images.map(function (img) {
             return '<img src="' + img.src + '" alt="' + img.alt + '">';
           }).join('') +
+          (speak ? '<img class="bs-bunny" src="' + BUNNY + '" alt="" data-bs="skip">' : '') +
         '</figure>' +
-        // Label and title under the picture, then the text.
-        '<div class="bs-label">Step ' + (position + 1) + '</div>' +
+        // Label and title under the picture, then the line.
+        '<div class="bs-label">Step ' + (i + 1) + '</div>' +
         '<h3 class="bs-title">' + step.title + '</h3>' +
-        '<p>' + step.text + '</p>' +
-      '</article>';
+        line +
+      '</article>'
+    );
+  }
+
+  function render(fromLeft, delay) {
+    var step = STEPS[position];
+    var speak = !spoken[position];
+    spoken[position] = true;
+    clearTimeout(talk);
+    renderProgress(position);
+
+    var body = root.querySelector('.bs-body');
+    body.innerHTML =
+      stepHtml(position, speak, fromLeft) +
+      // Every step, unseen in the same spot: the body takes the tallest.
+      '<div class="bs-sizer" aria-hidden="true">' +
+        STEPS.map(function (s, i) { return stepHtml(i, false, false); }).join('') +
+      '</div>';
     body.scrollTop = 0;
 
     var foot = root.querySelector('.bs-foot');
     foot.className = 'bs-foot';
     foot.innerHTML =
       (position > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Back</button>' : '') +
-      '<button type="button" class="bs-primary" data-bs="confirm">' +
+      '<button type="button" class="bs-primary' + (speak ? ' is-waiting' : '') + '" data-bs="confirm">' +
         (checked[position] ? ICON_CHECK : '') + step.confirm +
       '</button>';
+
+    if (speak) streamLine(delay || 250);
+  }
+
+  // Shows the line a word at a time, about two seconds in all.
+  function streamLine(delay) {
+    var words = root.querySelectorAll('.bs-step .bs-w');
+    var gap = Math.max(60, Math.min(170, 2000 / words.length));
+    var i = 0;
+    function next() {
+      if (i > 0) words[i - 1].classList.remove('is-last');
+      words[i].classList.add('is-on', 'is-last');
+      i += 1;
+      talk = setTimeout(i < words.length ? next : finishLine, i < words.length ? gap : 400);
+    }
+    talk = setTimeout(next, delay);
+  }
+
+  // The whole line at once; Cozie leaves and the confirm button comes in.
+  function finishLine() {
+    clearTimeout(talk);
+    if (!root) return;
+    var line = root.querySelector('.bs-step .bs-say.is-speaking');
+    if (!line) return;
+    line.querySelectorAll('.bs-w').forEach(function (w) {
+      w.classList.add('is-on');
+      w.classList.remove('is-last');
+    });
+    line.classList.remove('is-speaking');
+    line.removeAttribute('data-bs');
+    var bunny = root.querySelector('.bs-step .bs-bunny');
+    if (bunny) {
+      bunny.removeAttribute('data-bs');
+      bunny.classList.add('is-leaving');
+      setTimeout(function () { bunny.remove(); }, 300);
+    }
+    var confirm = root.querySelector('.bs-primary.is-waiting');
+    if (confirm) confirm.classList.remove('is-waiting');
   }
 
   function renderProgress(current) {
@@ -191,6 +268,7 @@
     }
     if (action === 'previous') go(position - 1, true);
     if (action === 'confirm') confirmStep();
+    if (action === 'skip') finishLine();
   }
 
   function onKey(e) {
@@ -202,7 +280,10 @@
     if (e.key === 'ArrowRight') go(position + 1);
     if (e.key === 'ArrowLeft') go(position - 1, true);
     if (e.key === 'Tab') {
-      var items = Array.prototype.slice.call(sheet.querySelectorAll('button'));
+      // Only buttons she can see: the confirm button waits while Cozie talks.
+      var items = Array.prototype.slice.call(sheet.querySelectorAll('button')).filter(function (b) {
+        return getComputedStyle(b).visibility !== 'hidden';
+      });
       var first = items[0];
       var last = items[items.length - 1];
       if (!e.shiftKey && document.activeElement === last) {

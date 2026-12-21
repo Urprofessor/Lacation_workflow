@@ -32,8 +32,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Always 75% of the screen; a longer step scrolls inside. */
-  height: 75%;
+  /* As tall as the tallest step; past 90% of the screen it scrolls. */
+  max-height: 90%;
   border-radius: 28px 28px 0 0;
   background: var(--bs-bg);
   outline: none;
@@ -120,13 +120,13 @@
 }
 /* Step label and title, under the picture. */
 .bs-label {
-  margin: 14px 4px 4px;
+  margin: 14px 14px 4px;
   color: var(--bs-wine);
   font-size: 13px;
   font-weight: 600;
 }
 .bs-title {
-  margin: 0 4px;
+  margin: 0 14px;
   color: var(--bs-title);
   font-family: var(--serif);
   font-size: 28px;
@@ -161,10 +161,25 @@
 }
 
 .bs-body {
-  flex: 1;
+  display: grid;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: 0 16px 8px;
+}
+/* The step shown and an unseen copy of every step share one spot, so the
+   body is always as tall as the tallest step. */
+.bs-body > *,
+.bs-sizer > * {
+  grid-area: 1 / 1;
+}
+.bs-sizer {
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
+}
+.bs-sizer .bs-step {
+  animation: none;
 }
 .bs-step {
   animation: bs-in 0.28s ease both;
@@ -186,6 +201,7 @@
 }
 
 .bs-art {
+  position: relative;
   margin: 0;
   padding: 10px 12px;
   border-radius: 20px;
@@ -215,11 +231,97 @@
   object-fit: contain;
 }
 
-.bs-step > p {
-  margin: 6px 4px 0;
+/* The step's line: a white bubble while Cozie says it, plain text after.
+   Its padding stays put, so the words do not move when the bubble goes. */
+.bs-say {
+  margin: -4px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: transparent;
   color: var(--bs-text);
   font-size: 14px;
   line-height: 1.55;
+  transition: background-color 0.3s ease;
+}
+.bs-say.is-speaking {
+  background: #fff;
+  cursor: pointer;
+}
+.bs-w {
+  position: relative;
+  visibility: hidden;
+}
+.bs-w.is-on {
+  visibility: visible;
+  animation: bs-word 0.2s ease both;
+}
+@keyframes bs-word {
+  from {
+    opacity: 0;
+  }
+}
+/* The caret after the last word; out of the flow so no line rewraps. */
+.bs-w.is-last::after {
+  content: '';
+  position: absolute;
+  top: 0.15em;
+  right: 0;
+  width: 2px;
+  height: 1.15em;
+  border-radius: 1px;
+  background: var(--bs-wine);
+  animation: bs-caret 0.8s steps(1) infinite;
+}
+@keyframes bs-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.bs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Cozie, on the picture's lower right corner while she talks. */
+.bs-art .bs-bunny {
+  position: absolute;
+  right: 18px;
+  bottom: -16px;
+  width: 46px;
+  height: 47px;
+  filter: drop-shadow(0 4px 8px rgba(74, 6, 18, 0.16));
+  cursor: pointer;
+  animation:
+    bs-bunny-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    bs-bunny-talk 0.32s ease-in-out 0.42s infinite alternate;
+}
+.bs-art.is-grid .bs-bunny {
+  width: 46px;
+  height: 47px;
+}
+.bs-art .bs-bunny.is-leaving {
+  animation: bs-bunny-out 0.28s ease-in forwards;
+}
+@keyframes bs-bunny-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.4);
+  }
+}
+@keyframes bs-bunny-talk {
+  to {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+}
+@keyframes bs-bunny-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.5);
+  }
 }
 
 .bs-foot {
@@ -240,12 +342,17 @@
   opacity: 0.8;
 }
 .bs-primary {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s;
   display: flex;
   flex: 1;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border: 0;
+  /* Same height as Back, which has a border. */
+  border: 1px solid transparent;
   background: var(--bs-wine);
   color: #fff;
 }
@@ -257,6 +364,12 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* Waits, unseen, until Cozie has said the line. */
+.bs-primary.is-waiting {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
 }
 .bs-secondary {
   min-width: 110px;
