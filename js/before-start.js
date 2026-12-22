@@ -25,7 +25,8 @@
   // guide: the full guide's step this check belongs to. art: how the
   // pictures sit: 'pair' (side by side, a rule between), 'vents' (the same,
   // for the two motor pictures), 'lead' (the first large on the left, the
-  // others stacked beside it) or one on its own.
+  // others stacked beside it) or one on its own. A picture with a label
+  // has it written above.
   var TABS = [
     {
       id: 'before',
@@ -69,8 +70,12 @@
         {
           guide: 3, // Disassemble Parts
           title: 'Take the Motor Off',
-          text: 'Hold the protruding part and pull the milk collector and the motor apart.',
-          images: [{ src: 'assets/images/motor-off.webp', alt: 'One hand holds the milk collector, the other pulls the motor away from it.' }],
+          text: 'Take the whole pump out first, then pull the milk collector and the motor apart.',
+          art: 'pair',
+          images: [
+            { label: '1. Take it out', src: 'assets/images/pump-out.webp', alt: 'Both hands hold the pump and lift it out of the bra.' },
+            { label: '2. Pull apart', src: 'assets/images/motor-off.webp', alt: 'One hand holds the milk collector, the other pulls the motor away from it.' },
+          ],
           confirm: 'Motor is off',
         },
         {
@@ -215,7 +220,8 @@
         '<div class="bs-card">' +
           '<figure class="bs-art' + (step.art ? ' is-' + step.art : '') + '">' +
             step.images.map(function (img) {
-              return '<img src="' + img.src + '" alt="' + img.alt + '">';
+              var picture = '<img src="' + img.src + '" alt="' + img.alt + '">';
+              return img.label ? '<div class="bs-shot"><b>' + img.label + '</b>' + picture + '</div>' : picture;
             }).join('') +
           '</figure>' +
           '<p class="bs-say">' + step.text + '</p>' +
