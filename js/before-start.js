@@ -6,9 +6,8 @@
  *   what she has checked on each is kept while the sheet is open.
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - Confirming the last step of the tab it opened on finishes the guide.
- *   Confirming the last step of the other tab goes back to the first tab,
- *   if that still has steps to check.
+ * - Confirming the last step of Before Start goes on to After Pumping;
+ *   confirming the last step there finishes the guide.
  * - The sheet is as tall as its tallest step, so it does not jump between
  *   steps or tabs.
  * - Swipe or arrow keys move between steps; Escape closes.
@@ -16,7 +15,7 @@
  *   the step this check belongs to; closing it comes back here, nothing
  *   lost, and Finish on its last step finishes this guide too.
  *
- * Use: BeforeStart.mount(container); BeforeStart.open(tab, { onDone }) opens
+ * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open(tab) opens
  * it on 'before' or 'after' from the first step, nothing checked.
  * The container must be positioned; the sheet covers it. */
 (function () {
@@ -100,7 +99,6 @@
   var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   var host, root, sheet, opts = {};
-  var home = 0; // the tab it opened on
   var tab = 0;
   var position = []; // the step shown, for each tab
   var checked = []; // the steps checked, for each tab
@@ -113,15 +111,15 @@
     return t.content.firstElementChild;
   }
 
-  function mount(container) {
+  function mount(container, options) {
     host = container;
+    opts = options || {};
   }
 
-  function open(tabId, options) {
+  function open(tabId) {
     if (root) return;
-    opts = options || {};
     lastFocus = document.activeElement;
-    home = tab = tabId === 'after' ? 1 : 0;
+    tab = tabId === 'after' ? 1 : 0;
     position = TABS.map(function () { return 0; });
     checked = TABS.map(function (t) {
       return t.steps.map(function () { return false; });
@@ -171,9 +169,8 @@
   }
 
   function finish() {
-    var done = opts.onDone;
     close();
-    if (done) done();
+    if (opts.onDone) opts.onDone();
   }
 
   function go(to) {
@@ -190,26 +187,18 @@
     render(back);
   }
 
-  // The first step still to check on a tab, looking after `from` first; -1
-  // when all are checked.
-  function nextUnchecked(t, from) {
-    var next = checked[t].indexOf(false, from);
-    return next === -1 ? checked[t].indexOf(false) : next;
-  }
-
   function confirmStep() {
     checked[tab][position[tab]] = true;
-    var next = nextUnchecked(tab, position[tab] + 1);
+    // The next unchecked step after this one, else the first one left.
+    var next = checked[tab].indexOf(false, position[tab] + 1);
+    if (next === -1) next = checked[tab].indexOf(false);
     if (next !== -1) {
       go(next);
-      return;
-    }
-    var left = tab === home ? -1 : nextUnchecked(home, 0);
-    if (left === -1) {
-      finish();
+    } else if (tab < TABS.length - 1) {
+      position[tab + 1] = 0;
+      switchTab(tab + 1);
     } else {
-      position[home] = left;
-      switchTab(home);
+      finish();
     }
   }
 

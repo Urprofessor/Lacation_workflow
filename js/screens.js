@@ -1,11 +1,10 @@
 /* The phone: My Device, Pump Control and Pumping Record.
  *
  * Every time My Device opens, Air 1 Pro pretends to pair (Connect your pump);
- * See setup guide opens the guide on Before Start, and finishing it goes on
- * to Pump Control. The pump card also opens Pump Control. Stop there ends
- * the session: Pumping Record opens, and the guide over it on After Pumping;
- * finishing that stays on the record. Back and Close return to My Device,
- * which pairs again. */
+ * See setup guide opens the guide on Before Start. The pump card opens Pump
+ * Control; Stop there ends the session: Pumping Record opens, and the guide
+ * over it on After Pumping. Finishing the guide, from either, goes on to
+ * Pump Control. Back and Close return to My Device, which pairs again. */
 (function () {
   'use strict';
 
@@ -17,15 +16,15 @@
 
   Pairing.mount(phone, {
     onGuide: function () {
-      BeforeStart.open('before', {
-        onDone: function () {
-          show('control');
-        },
-      });
+      BeforeStart.open('before');
     },
   });
   SetupGuide.mount(phone);
-  BeforeStart.mount(phone);
+  BeforeStart.mount(phone, {
+    onDone: function () {
+      show('control');
+    },
+  });
 
   function show(screen) {
     clearTimeout(openTimer);
