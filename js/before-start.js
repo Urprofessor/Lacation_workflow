@@ -1,9 +1,9 @@
 /* The new-user guide on Air 1 Pro: a half sheet with two tabs, Before Start
  * and After Pumping, each with its own steps and progress.
  *
- * - It opens on Before Start once the pump has paired, and on After Pumping
- *   when a session ends (see screens.js). She can switch tabs at any time;
- *   what she has checked on each is kept while the sheet is open.
+ * - It opens on Before Start once the pump has paired (see screens.js). She
+ *   can switch tabs at any time; what she has checked on each is kept while
+ *   the sheet is open.
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
  * - Confirming the last step of Before Start goes on to After Pumping;
@@ -15,8 +15,8 @@
  *   the step this check belongs to; closing it comes back here, nothing
  *   lost, and Finish on its last step finishes this guide too.
  *
- * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open(tab) opens
- * it on 'before' or 'after' from the first step, nothing checked.
+ * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens
+ * it on the first step of Before Start, nothing checked.
  * The container must be positioned; the sheet covers it. */
 (function () {
   'use strict';
@@ -116,10 +116,10 @@
     opts = options || {};
   }
 
-  function open(tabId) {
+  function open() {
     if (root) return;
     lastFocus = document.activeElement;
-    tab = tabId === 'after' ? 1 : 0;
+    tab = 0;
     position = TABS.map(function () { return 0; });
     checked = TABS.map(function (t) {
       return t.steps.map(function () { return false; });

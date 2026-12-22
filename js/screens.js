@@ -1,22 +1,19 @@
-/* The phone: My Device, Pump Control and Pumping Record.
+/* The phone: My Device and Pump Control.
  *
  * Every time My Device opens, Air 1 Pro pretends to pair (Connect your pump);
- * See setup guide opens the guide on Before Start. The pump card opens Pump
- * Control; Stop there ends the session: Pumping Record opens, and the guide
- * over it on After Pumping. Finishing the guide, from either, goes on to
- * Pump Control. Back and Close return to My Device, which pairs again. */
+ * See setup guide opens the guide, and finishing it goes on to Pump Control.
+ * The pump card also opens Pump Control. Back there returns to My Device,
+ * which pairs again. */
 (function () {
   'use strict';
 
   var phone = document.getElementById('phone');
   var controlScroll = phone.querySelector('.screen-control .pc-scroll');
-  var recordDate = document.getElementById('record-date');
-  var SCREENS = ['device', 'control', 'record'];
-  var openTimer;
+  var pairTimer;
 
   Pairing.mount(phone, {
     onGuide: function () {
-      BeforeStart.open('before');
+      BeforeStart.open();
     },
   });
   SetupGuide.mount(phone);
@@ -27,20 +24,14 @@
   });
 
   function show(screen) {
-    clearTimeout(openTimer);
+    clearTimeout(pairTimer);
     Pairing.close(true);
     SetupGuide.close();
     BeforeStart.close();
     phone.dataset.screen = screen;
     if (screen === 'control') controlScroll.scrollTop = 0;
     if (location.hash !== '#' + screen) history.replaceState(null, '', '#' + screen);
-    if (screen === 'device') openTimer = setTimeout(Pairing.open, 500);
-    if (screen === 'record') {
-      recordDate.textContent = new Date().toLocaleString('en-US', {
-        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-      });
-      openTimer = setTimeout(function () { BeforeStart.open('after'); }, 700);
-    }
+    if (screen === 'device') pairTimer = setTimeout(Pairing.open, 500);
   }
 
   document.getElementById('open-pump').addEventListener('click', function () {
@@ -49,16 +40,9 @@
   document.getElementById('back-to-device').addEventListener('click', function () {
     show('device');
   });
-  document.getElementById('stop-pump').addEventListener('click', function () {
-    show('record');
-  });
-  document.getElementById('close-record').addEventListener('click', function () {
-    show('device');
-  });
 
   function fromHash() {
-    var screen = location.hash.slice(1);
-    show(SCREENS.indexOf(screen) === -1 ? 'device' : screen);
+    show(location.hash === '#control' ? 'control' : 'device');
   }
   window.addEventListener('hashchange', fromHash);
   fromHash();

@@ -1,7 +1,7 @@
 /* The screens. My Device is a picture of the Air 1 demo's page with its
    buttons laid over it: a button's place is given on a 390 x 844 screen
-   (--x, --y, --w, --h) and scales with the picture. Pump Control and
-   Pumping Record are built in pump-control.css and pumping-record.css. */
+   (--x, --y, --w, --h) and scales with the picture. Pump Control is built
+   in pump-control.css. */
 
 .screen {
   position: absolute;
@@ -11,7 +11,6 @@
 }
 .phone:not([data-screen='device']) .screen-device,
 .phone:not([data-screen='control']) .screen-control,
-.phone:not([data-screen='record']) .screen-record,
 .phone:not([data-screen='device']) .prototype-dock {
   display: none;
 }
