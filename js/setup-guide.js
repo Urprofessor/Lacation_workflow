@@ -1,5 +1,5 @@
-/* Air 1 Pro Setup: the full 7-step setup guide, opened from Before Start's
- * "Full guide". Steps, videos, tips and layout follow the shipped setup
+/* Air 1 Pro Setup: the full 7-step setup guide, opened from the new-user
+ * guide's "See full guide". Steps, videos, tips and layout follow the shipped setup
  * guide: Step N and its title over a 7-part progress bar, the step's video,
  * a card of tips under a "Moms asked" ribbon, and Back / Next.
  *

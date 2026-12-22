@@ -1,0 +1,97 @@
+/* Pumping Record: the session just ended, its total and each side's amount.
+   A simple page for After Pumping to open over; its toolbar is Pump
+   Control's. */
+
+.pr {
+  background: #f9f7f5;
+  color: var(--ink);
+}
+.pr .pc-glass svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pr-card {
+  margin: 12px 16px 0;
+  padding: 16px 16px 28px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+}
+.pr-date {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pr-total {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+.pr-total b {
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.pr-dials {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
+}
+.pr-dial {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  aspect-ratio: 1;
+}
+.pr-dial > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.pr-dial circle {
+  fill: none;
+  stroke: #f3e4e7;
+  stroke-width: 4;
+}
+.pr-dial .is-on {
+  stroke: #d9808e;
+  stroke-dasharray: 60 100;
+  stroke-linecap: round;
+}
+.pr-knob {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(36, 15, 27, 0.14);
+}
+.pr-knob img {
+  width: 18px;
+  height: 18px;
+}
+.pr-side {
+  color: var(--muted);
+  font-size: 14px;
+}
+.pr-ml {
+  font-size: 14px;
+}
+.pr-ml b {
+  font-size: 28px;
+  font-weight: 400;
+}

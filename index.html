@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="css/before-start.css">
   <link rel="stylesheet" href="css/pairing.css">
   <link rel="stylesheet" href="css/setup-guide.css">
-  <link rel="stylesheet" href="css/cozie.css">
+  <link rel="stylesheet" href="css/pumping-record.css">
 </head>
 <body>
   <main class="stage">
     <!-- The phone: My Device, where Air 1 Pro pairs and Before Start follows,
-         then Pump Control. My Device is a picture of the Air 1 demo's page
+         then Pump Control, then Pumping Record once she stops. My Device is a picture of the Air 1 demo's page
          with its buttons laid over it (positions on a 390 x 844 screen);
          Pump Control is built from the Air 1 Pro design. On a computer an
          iPhone is drawn around it; on a phone the page is the phone. -->
@@ -130,10 +130,42 @@
         <div class="pc-actions">
           <div class="pc-action-row">
             <button type="button" class="pc-round" aria-label="Pause left"><img src="assets/control/pause.svg" alt=""></button>
-            <button type="button" class="pc-stop" aria-label="Stop"><img src="assets/control/stop.svg" alt=""></button>
+            <button type="button" class="pc-stop" id="stop-pump" aria-label="Stop"><img src="assets/control/stop.svg" alt=""></button>
             <button type="button" class="pc-round" aria-label="Pause right"><img src="assets/control/pause.svg" alt=""></button>
           </div>
           <span class="pc-home" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <!-- Pumping Record, shown when a session ends; After Pumping opens over
+           it. The amounts are sample ones. -->
+      <section class="screen screen-record pr" aria-label="Pumping Record">
+        <div class="status-bar" aria-hidden="true">
+          <span>9:41</span>
+          <svg viewBox="0 0 74 14"><path d="M1 10.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zM5.5 8a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM10 5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM14.5 3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z"/><path d="M31 4.2a9 9 0 0 1 12 0l-1.3 1.4a7 7 0 0 0-9.4 0zM33.3 6.7a5.6 5.6 0 0 1 7.4 0l-1.4 1.4a3.6 3.6 0 0 0-4.6 0zM35.6 9.2a2.2 2.2 0 0 1 2.8 0L37 10.8z"/><rect x="48.5" y="1.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="50.5" y="3.5" width="18" height="7" rx="2"/><path d="M72 5.2v3.6a2 2 0 0 0 0-3.6z" opacity=".4"/></svg>
+        </div>
+        <header class="pc-bar">
+          <button type="button" class="pc-glass" id="close-record" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <h2>Pumping Record</h2>
+          <button type="button" class="pc-glass" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M8 7H6.5A2.5 2.5 0 0 0 4 9.5v8A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 17.5 7H16M12 3.5v11M8.5 11.5 12 15l3.5-3.5"/></svg></button>
+        </header>
+        <div class="pr-card">
+          <p class="pr-date" id="record-date"></p>
+          <p class="pr-total"><b>360</b> ml</p>
+          <div class="pr-dials">
+          <div class="pr-dial">
+            <svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="66"/><circle class="is-on" cx="70" cy="70" r="66" pathLength="100"/></svg>
+            <span class="pr-knob" aria-hidden="true"><img src="assets/control/stepper.svg" alt=""></span>
+            <span class="pr-side">L</span>
+            <span class="pr-ml"><b>180</b> ml</span>
+          </div>
+          <div class="pr-dial">
+            <svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="66"/><circle class="is-on" cx="70" cy="70" r="66" pathLength="100"/></svg>
+            <span class="pr-knob" aria-hidden="true"><img src="assets/control/stepper.svg" alt=""></span>
+            <span class="pr-side">R</span>
+            <span class="pr-ml"><b>180</b> ml</span>
+          </div>
+          </div>
         </div>
       </section>
 
@@ -168,7 +200,6 @@
   </main>
 
   <script src="js/pairing.js"></script>
-  <script src="js/cozie.js"></script>
   <script src="js/setup-guide.js"></script>
   <script src="js/before-start.js"></script>
   <script src="js/pump-control.js"></script>
