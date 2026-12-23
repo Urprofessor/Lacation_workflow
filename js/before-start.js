@@ -4,10 +4,10 @@
  * - screens.js opens it over Pump Control and says which parts she has read.
  *   A read part has a check on its tab and its steps already checked; the
  *   sheet opens on the first part she has not.
- * - Each step ends with her confirming the check ("Diaphragm is dry"),
- *   not a bare Next, and the progress bar fills as she checks.
- * - Confirming the last step of a part goes on to the other part if that is
- *   still unread, else closes the sheet. Closing it counts as read.
+ * - Next checks a step and goes on, and the progress bar fills as she does.
+ *   From the last step of a part it goes on to the other part if that is
+ *   still unread; on the last one it says Done and closes the sheet.
+ *   Closing it counts as read.
  * - The sheet is as tall as its tallest step, so it does not jump between
  *   steps or tabs.
  * - Swipe or arrow keys move between steps; Escape closes.
@@ -121,14 +121,17 @@
   function confirmStep() {
     var wasRead = checked[tab].indexOf(false) === -1;
     checked[tab][position[tab]] = true;
-    // The next unchecked step after this one, else the first one left.
-    var next = checked[tab].indexOf(false, position[tab] + 1);
-    if (next === -1) next = checked[tab].indexOf(false);
-    if (next !== -1) {
-      go(next);
+    var skipped = checked[tab].indexOf(false);
+    if (!wasRead && skipped === -1) tell({ type: 'read', part: tab, how: 'confirm' });
+    if (position[tab] < TABS[tab].steps.length - 1) {
+      go(position[tab] + 1);
       return;
     }
-    if (!wasRead) tell({ type: 'read', part: tab, how: 'confirm' });
+    // After the last step, one she skipped, then the other part.
+    if (skipped !== -1) {
+      go(skipped);
+      return;
+    }
     var other = 1 - tab;
     var left = checked[other].indexOf(false);
     if (left === -1) {
@@ -139,14 +142,22 @@
     }
   }
 
+  // Back from the first step of After Pumping is the last of Before Start.
+  function previous() {
+    if (position[tab] > 0) {
+      go(position[tab] - 1);
+    } else {
+      position[tab - 1] = TABS[tab - 1].steps.length - 1;
+      switchTab(tab - 1);
+    }
+  }
+
   function stepHtml(step, i, back) {
     return (
       '<article class="bs-step' + (back ? ' from-left' : '') + '">' +
         '<h2 class="bs-title">Step ' + (i + 1) + ': ' + step.title + '</h2>' +
-        '<div class="bs-card">' +
-          CareSteps.art(step) +
-          '<p class="bs-say">' + step.text + '</p>' +
-        '</div>' +
+        '<p class="bs-say">' + step.text + '</p>' +
+        '<div class="bs-card">' + CareSteps.art(step) + '</div>' +
       '</article>'
     );
   }
@@ -154,7 +165,10 @@
   function render(back) {
     var steps = TABS[tab].steps;
     var at = position[tab];
-    var step = steps[at];
+    // Nothing after this step, and nothing left but it.
+    var last = at === steps.length - 1 && checked.every(function (part, i) {
+      return part.every(function (done, k) { return done || (i === tab && k === at); });
+    });
 
     root.querySelector('.bs-tabs').dataset.tab = TABS[tab].id;
     root.querySelectorAll('[data-bs-tab]').forEach(function (b, i) {
@@ -172,7 +186,7 @@
 
     var body = root.querySelector('.bs-body');
     body.innerHTML =
-      stepHtml(step, at, back) +
+      stepHtml(steps[at], at, back) +
       // Every step of both tabs, unseen in the same spot: the body takes
       // the tallest.
       '<div class="bs-sizer" aria-hidden="true">' +
@@ -184,10 +198,8 @@
 
     root.querySelector('.bs-foot').innerHTML =
       '<div class="bs-actions">' +
-        (at > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Back</button>' : '') +
-        '<button type="button" class="bs-primary" data-bs="confirm">' +
-          (checked[tab][at] ? ICON_CHECK : '') + step.confirm +
-        '</button>' +
+        (at > 0 || tab > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Previous</button>' : '') +
+        '<button type="button" class="bs-primary" data-bs="confirm">' + (last ? 'Done' : 'Next') + '</button>' +
       '</div>';
 
     // The button she pressed may be gone; keep the keyboard in the sheet.
@@ -207,7 +219,7 @@
     }
     var action = t.getAttribute('data-bs');
     if (action === 'close') dismiss();
-    if (action === 'previous') go(position[tab] - 1);
+    if (action === 'previous') previous();
     if (action === 'confirm') confirmStep();
   }
 

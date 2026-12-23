@@ -1,5 +1,5 @@
 /* The half sheet over Pump Control: two tabs, Before Start and After
-   Pumping. Each step is a title over a card with its pictures and line. */
+   Pumping. Each step is a title and a line over a card with its picture. */
 
 .bs {
   --bs-wine: #4a0612;
@@ -203,7 +203,7 @@
   margin: 0;
   color: var(--bs-title);
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -211,22 +211,31 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  margin-top: 16px;
-  padding: 16px;
+  margin-top: 14px;
+  overflow: hidden;
   border: 1px solid var(--bs-rule);
   border-radius: 24px;
 }
-
-.bs-say {
-  margin: 12px 0 0;
-  color: var(--bs-text);
-  font-size: 15px;
-  line-height: 1.45;
-  text-align: center;
-  text-wrap: balance;
+.bs-card .care-art {
+  flex: 1;
+  height: auto;
+  min-height: 244px;
+}
+/* The picture never makes the card taller. */
+.bs-card .care-art img {
+  flex-basis: 0;
+  height: 0;
 }
 
-/* ---------- Back and confirm ---------- */
+.bs-say {
+  margin: 6px 0 0;
+  color: var(--bs-text);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---------- Previous and Next ---------- */
 .bs-foot {
   flex: none;
   padding: 16px 16px 32px;
@@ -245,28 +254,15 @@
   opacity: 0.8;
 }
 .bs-primary {
-  display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   padding: 0 12px;
   border: 0;
   background: var(--brand);
   color: #fff;
 }
-.bs-primary svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .bs-secondary {
-  flex: none;
-  padding: 0 26px;
+  flex: 1;
+  padding: 0 12px;
   border: 1px solid var(--bs-rule);
   background: #fff;
   color: var(--ink);
