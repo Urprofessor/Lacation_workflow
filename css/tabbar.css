@@ -1,4 +1,4 @@
-/* The tab bar and Cozie button, as in the Air 1 demo (.prototype-dock).
+/* The tab bar, in the Air 1 demo's style (.prototype-dock).
    Their font is Aeonik Soft Pro, which isn't shipped here: it shows where
    it's installed, else the next font in the list. */
 
@@ -6,9 +6,6 @@
   position: absolute;
   inset: auto clamp(12px, 4.5%, 18px) max(18px, env(safe-area-inset-bottom)) clamp(12px, 4.5%, 18px);
   z-index: 10;
-  display: flex;
-  gap: 9px;
-  align-items: center;
   font-family: 'Aeonik Soft Pro', 'Avenir Next', 'Segoe UI', sans-serif;
   pointer-events: auto;
 }
@@ -21,9 +18,11 @@
 .prototype-dock button:disabled {
   cursor: default;
 }
-.prototype-dock nav,
-.prototype-rabbit {
+.prototype-dock nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: 62px;
+  padding: 4px 6px;
   border: 1px solid #fff;
   border-radius: 34px;
   background: rgb(250, 248, 248);
@@ -31,13 +30,6 @@
     rgba(76, 21, 36, 0.086) 0 0 0 1px,
     rgba(62, 43, 48, 0.05) 0 10px 20px inset,
     rgba(36, 15, 27, 0.04) 0 4px 24px;
-}
-.prototype-dock nav {
-  flex: 1 1 0%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 4px 6px;
 }
 .prototype-dock nav button {
   display: grid;
@@ -48,9 +40,6 @@
   color: rgb(62, 0, 16);
   font-size: 10px;
   line-height: 1.15;
-}
-.prototype-dock nav button:disabled {
-  opacity: 0.55;
 }
 .prototype-dock nav button[aria-current] {
   background: rgb(235, 230, 231);
@@ -84,28 +73,8 @@
 .prototype-tab-icon .me-body {
   bottom: 2px;
 }
-.prototype-rabbit {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  flex: 0 0 auto;
-  touch-action: none;
-  user-select: none;
-}
-.prototype-rabbit img {
-  width: 36px;
-  height: 36px;
-  pointer-events: none;
-}
 @media (max-width: 350px), (max-height: 685px) {
-  .prototype-dock {
-    gap: 7px;
-  }
-  .prototype-dock nav,
-  .prototype-rabbit {
+  .prototype-dock nav {
     height: 54px;
-  }
-  .prototype-rabbit {
-    width: 54px;
   }
 }
