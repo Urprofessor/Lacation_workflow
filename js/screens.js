@@ -1,37 +1,51 @@
 /* The phone: My Device and Pump Control.
  *
- * Every time My Device opens, Air 1 Pro pretends to pair (Connect your pump);
- * See setup guide opens the guide, and finishing it goes on to Pump Control.
- * The pump card also opens Pump Control. Back there returns to My Device,
- * which pairs again. */
+ * Every time My Device opens, Air 1 Pro pretends to pair for the first time
+ * (Connect your pump). See setup guide opens the video guide; finishing it or
+ * leaving it early both go on to Pump Control. What she has not read of its
+ * first two steps, Before Start and After Pumping, comes up there in the
+ * half sheet, once. Back on Pump Control returns to My Device, which pairs
+ * again. #control opens Pump Control on its own, with no guide. */
 (function () {
   'use strict';
 
   var phone = document.getElementById('phone');
   var controlScroll = phone.querySelector('.screen-control .pc-scroll');
-  var pairTimer;
+  var openTimer;
+  // Before Start and After Pumping, read or not. Nothing is asked of her
+  // until the pump pairs.
+  var read = [true, true];
 
   Pairing.mount(phone, {
     onGuide: function () {
-      BeforeStart.open();
+      SetupGuide.open(toControl);
     },
   });
   SetupGuide.mount(phone);
-  BeforeStart.mount(phone, {
-    onDone: function () {
-      show('control');
-    },
-  });
+  BeforeStart.mount(phone);
+
+  function toControl(nowRead) {
+    read = nowRead;
+    show('control');
+  }
 
   function show(screen) {
-    clearTimeout(pairTimer);
+    clearTimeout(openTimer);
     Pairing.close(true);
     SetupGuide.close();
     BeforeStart.close();
     phone.dataset.screen = screen;
     if (screen === 'control') controlScroll.scrollTop = 0;
     if (location.hash !== '#' + screen) history.replaceState(null, '', '#' + screen);
-    if (screen === 'device') pairTimer = setTimeout(Pairing.open, 500);
+    if (screen === 'device') {
+      read = [false, false];
+      openTimer = setTimeout(Pairing.open, 500);
+    } else if (read.indexOf(false) !== -1) {
+      openTimer = setTimeout(function () {
+        BeforeStart.open(read);
+        read = [true, true];
+      }, 500);
+    }
   }
 
   document.getElementById('open-pump').addEventListener('click', function () {

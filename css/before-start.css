@@ -1,4 +1,4 @@
-/* The new-user guide: a half sheet with two tabs, Before Start and After
+/* The half sheet over Pump Control: two tabs, Before Start and After
    Pumping. Each step is a title over a card with its pictures and line. */
 
 .bs {
@@ -84,6 +84,10 @@
 }
 .bs-tabs button {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 0;
   border: 0;
   border-radius: 100px;
@@ -97,6 +101,15 @@
 .bs-tabs button[aria-pressed='true'] {
   color: var(--brand);
   font-weight: 600;
+}
+.bs-tabs svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .bs-tab-pill {
   position: absolute;
@@ -204,66 +217,6 @@
   border-radius: 24px;
 }
 
-/* Every step's pictures take the same height. */
-.bs-art {
-  display: grid;
-  height: 220px;
-  margin: 0;
-}
-.bs-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  object-fit: contain;
-}
-.bs-art.is-pair,
-.bs-art.is-vents {
-  grid-template-columns: 1fr 1px 1fr;
-  gap: 12px;
-}
-/* As wide as the two pictures are, so both are drawn to one scale. */
-.bs-art.is-vents {
-  grid-template-columns: 256fr 1px 313fr;
-}
-.bs-art.is-pair::after,
-.bs-art.is-vents::after {
-  content: '';
-  grid-area: 1 / 2;
-  margin: 8px 0;
-  background: var(--bs-rule);
-}
-.bs-art.is-pair > :last-child,
-.bs-art.is-vents > :last-child {
-  grid-area: 1 / 3;
-}
-/* A picture with its label above, as Front and Back have theirs. */
-.bs-shot {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 14px;
-  min-width: 0;
-  min-height: 0;
-}
-.bs-shot b {
-  color: var(--bs-title);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-}
-.bs-shot img {
-  height: 136px;
-}
-.bs-art.is-lead {
-  grid-template: 1fr 1fr / 1.2fr 1fr;
-  gap: 8px;
-}
-.bs-art.is-lead img:first-child {
-  grid-row: span 2;
-}
-
 .bs-say {
   margin: 12px 0 0;
   color: var(--bs-text);
@@ -273,32 +226,10 @@
   text-wrap: balance;
 }
 
-/* ---------- Full guide, Back and confirm ---------- */
+/* ---------- Back and confirm ---------- */
 .bs-foot {
   flex: none;
-  padding: 4px 16px 32px;
-}
-.bs-guide {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 44px;
-  margin: 0 auto;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 500;
-}
-.bs-guide svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  padding: 16px 16px 32px;
 }
 .bs-actions {
   display: flex;

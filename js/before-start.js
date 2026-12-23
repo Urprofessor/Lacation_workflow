@@ -1,104 +1,28 @@
-/* The new-user guide on Air 1 Pro: a half sheet with two tabs, Before Start
- * and After Pumping, each with its own steps and progress.
+/* The half sheet: Before Start and After Pumping, for what she did not read
+ * in the video guide. Two tabs, each with its own steps and progress.
  *
- * - It opens on Before Start once the pump has paired (see screens.js). She
- *   can switch tabs at any time; what she has checked on each is kept while
- *   the sheet is open.
+ * - screens.js opens it over Pump Control and says which parts she has read.
+ *   A read part has a check on its tab and its steps already checked; the
+ *   sheet opens on the first part she has not.
  * - Each step ends with her confirming the check ("Diaphragm is dry"),
  *   not a bare Next, and the progress bar fills as she checks.
- * - Confirming the last step of Before Start goes on to After Pumping;
- *   confirming the last step there finishes the guide.
+ * - Confirming the last step of a part goes on to the other part if that is
+ *   still unread, else closes the sheet. Closing it counts as read.
  * - The sheet is as tall as its tallest step, so it does not jump between
  *   steps or tabs.
  * - Swipe or arrow keys move between steps; Escape closes.
- * - "See full guide" under the card opens the full 7-step setup guide at
- *   the step this check belongs to; closing it comes back here, nothing
- *   lost, and Finish on its last step finishes this guide too.
  *
- * Use: BeforeStart.mount(container, { onDone }); BeforeStart.open() opens
- * it on the first step of Before Start, nothing checked.
- * The container must be positioned; the sheet covers it. */
+ * Use: BeforeStart.mount(container); BeforeStart.open([beforeRead,
+ * afterRead]). The container must be positioned; the sheet covers it. */
 (function () {
   'use strict';
 
-  // guide: the full guide's step this check belongs to. art: how the
-  // pictures sit: 'pair' (side by side, a rule between), 'vents' (the same,
-  // for the two motor pictures), 'lead' (the first large on the left, the
-  // others stacked beside it) or one on its own. A picture with a label
-  // has it written above.
-  var TABS = [
-    {
-      id: 'before',
-      name: 'Before Start',
-      steps: [
-        {
-          guide: 4, // Clean & Sanitize
-          title: 'Keep Both Vents Dry',
-          text: 'Water in either vent can burn out the motor and prevent the pump from starting.',
-          art: 'vents',
-          images: [
-            { src: 'assets/images/motor-front.webp', alt: 'Front of the motor with the air inlet circled.' },
-            { src: 'assets/images/motor-back.webp', alt: 'Back of the motor with the air outlet circled.' },
-          ],
-          confirm: 'Got it, vents stay dry',
-        },
-        {
-          guide: 4, // Clean & Sanitize
-          title: 'Never Wash the Motor',
-          text: 'Rinse the washable parts with clean water. Keep the motor away from water and sterilizers.',
-          art: 'pair',
-          images: [
-            { src: 'assets/images/washable.png', alt: 'Washable parts: the flange, collector, valve and diaphragm.' },
-            { src: 'assets/images/non-washable.png', alt: 'Non-washable: the motor, not to be washed or sterilized.' },
-          ],
-          confirm: 'Got it, no washing the motor',
-        },
-        {
-          guide: 3, // Disassemble Parts
-          title: 'Dry the Diaphragm',
-          text: 'Dry the inside of the diaphragm completely before assembly and use.',
-          images: [{ src: 'assets/images/diaphragm-dry.webp', alt: 'A dry diaphragm is marked right; one with water inside is marked wrong.' }],
-          confirm: 'Diaphragm is dry',
-        },
-      ],
-    },
-    {
-      id: 'after',
-      name: 'After Pumping',
-      steps: [
-        {
-          guide: 3, // Disassemble Parts
-          title: 'Take the Motor Off',
-          text: 'Take the whole pump out first, then pull the milk collector and the motor apart.',
-          art: 'pair',
-          images: [
-            { label: '1. Take it out', src: 'assets/images/pump-out.webp', alt: 'Both hands hold the pump and lift it out of the bra.' },
-            { label: '2. Pull apart', src: 'assets/images/motor-off.webp', alt: 'One hand holds the milk collector, the other pulls the motor away from it.' },
-          ],
-          confirm: 'Motor is off',
-        },
-        {
-          guide: 7, // First Session
-          title: 'Pour Without the Motor',
-          text: 'With the motor off, keep the flange upright and pour slowly.',
-          // The right way large on the left, the two wrong ways beside it.
-          art: 'lead',
-          images: [
-            { src: 'assets/images/pour-right.webp', alt: 'Right: the milk collector on its own, flange upright, pouring into the bottle.' },
-            { src: 'assets/images/pour-motor-on.webp', alt: 'Wrong: pouring with the motor still attached, milk leaking.' },
-            { src: 'assets/images/pour-curved-up.png', alt: 'Wrong: curved side up, the plug blocks the flow and milk misses the bottle.' },
-          ],
-          confirm: 'Got it, pour slowly',
-        },
-      ],
-    },
-  ];
+  var TABS = CareSteps.parts;
 
   var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-  var host, root, sheet, opts = {};
+  var host, root, sheet;
   var tab = 0;
   var position = []; // the step shown, for each tab
   var checked = []; // the steps checked, for each tab
@@ -111,18 +35,17 @@
     return t.content.firstElementChild;
   }
 
-  function mount(container, options) {
+  function mount(container) {
     host = container;
-    opts = options || {};
   }
 
-  function open() {
+  function open(read) {
     if (root) return;
     lastFocus = document.activeElement;
-    tab = 0;
+    tab = Math.max(0, read.indexOf(false));
     position = TABS.map(function () { return 0; });
-    checked = TABS.map(function (t) {
-      return t.steps.map(function () { return false; });
+    checked = TABS.map(function (t, i) {
+      return t.steps.map(function () { return read[i]; });
     });
 
     root = el(
@@ -134,7 +57,7 @@
             '<div class="bs-tabs" role="group" aria-label="Guide">' +
               '<span class="bs-tab-pill" aria-hidden="true"></span>' +
               TABS.map(function (t, i) {
-                return '<button type="button" data-bs-tab="' + i + '">' + t.name + '</button>';
+                return '<button type="button" data-bs-tab="' + i + '"></button>';
               }).join('') +
             '</div>' +
           '</header>' +
@@ -168,11 +91,6 @@
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   }
 
-  function finish() {
-    close();
-    if (opts.onDone) opts.onDone();
-  }
-
   function go(to) {
     if (to < 0 || to > TABS[tab].steps.length - 1 || to === position[tab]) return;
     var back = to < position[tab];
@@ -194,11 +112,15 @@
     if (next === -1) next = checked[tab].indexOf(false);
     if (next !== -1) {
       go(next);
-    } else if (tab < TABS.length - 1) {
-      position[tab + 1] = 0;
-      switchTab(tab + 1);
+      return;
+    }
+    var other = 1 - tab;
+    var left = checked[other].indexOf(false);
+    if (left === -1) {
+      close();
     } else {
-      finish();
+      position[other] = left;
+      switchTab(other);
     }
   }
 
@@ -207,12 +129,7 @@
       '<article class="bs-step' + (back ? ' from-left' : '') + '">' +
         '<h2 class="bs-title">Step ' + (i + 1) + ': ' + step.title + '</h2>' +
         '<div class="bs-card">' +
-          '<figure class="bs-art' + (step.art ? ' is-' + step.art : '') + '">' +
-            step.images.map(function (img) {
-              var picture = '<img src="' + img.src + '" alt="' + img.alt + '">';
-              return img.label ? '<div class="bs-shot"><b>' + img.label + '</b>' + picture + '</div>' : picture;
-            }).join('') +
-          '</figure>' +
+          CareSteps.art(step) +
           '<p class="bs-say">' + step.text + '</p>' +
         '</div>' +
       '</article>'
@@ -226,6 +143,8 @@
 
     root.querySelector('.bs-tabs').dataset.tab = TABS[tab].id;
     root.querySelectorAll('[data-bs-tab]').forEach(function (b, i) {
+      var done = checked[i].indexOf(false) === -1;
+      b.innerHTML = (done ? ICON_CHECK : '') + TABS[i].name;
       b.setAttribute('aria-pressed', String(i === tab));
     });
 
@@ -249,7 +168,6 @@
     body.scrollTop = 0;
 
     root.querySelector('.bs-foot').innerHTML =
-      '<button type="button" class="bs-guide" data-bs="guide">See full guide' + ICON_NEXT + '</button>' +
       '<div class="bs-actions">' +
         (at > 0 ? '<button type="button" class="bs-secondary" data-bs="previous">Back</button>' : '') +
         '<button type="button" class="bs-primary" data-bs="confirm">' +
@@ -274,7 +192,6 @@
     }
     var action = t.getAttribute('data-bs');
     if (action === 'close') close();
-    if (action === 'guide') SetupGuide.open(TABS[tab].steps[position[tab]].guide, { onFinish: finish });
     if (action === 'previous') go(position[tab] - 1);
     if (action === 'confirm') confirmStep();
   }

@@ -1,11 +1,15 @@
-/* Air 1 Pro Setup: the full 7-step setup guide, opened from the new-user
- * guide's "See full guide". Steps, videos, tips and layout follow the shipped setup
- * guide: Step N and its title over a 7-part progress bar, the step's video,
- * a card of tips under a "Moms asked" ribbon, and Back / Next.
+/* Air 1 Pro Setup: the video guide, five steps, opened once the pump has
+ * paired. Its layout follows the shipped setup guide: Step N and its title
+ * over a progress bar, the step's video or pictures, a card of tips, and
+ * Back / Next.
  *
- * Use: SetupGuide.mount(container); SetupGuide.open(step, { onClose, onFinish })
- * opens it full screen at that step (1-7). Finish on the last step calls
- * onFinish; closing it any other way calls onClose. */
+ * Staying READ_MS on Before Start or After Pumping in one go counts that
+ * part as read, whichever way she leaves.
+ *
+ * Use: SetupGuide.mount(container); SetupGuide.open(onLeave) opens it full
+ * screen at the first step. Finish and closing it early both call onLeave
+ * with [beforeRead, afterRead]. SetupGuide.close() takes it away and does
+ * not. */
 (function () {
   'use strict';
 
@@ -13,30 +17,56 @@
   var VIDEO = 'https://res.cloudinary.com/dzx4efbjn/video/upload/';
   var ICON = { question: 'assets/icons/question.png', alert: 'assets/icons/alert.png' };
 
+  var READ_MS = 3000;
+  var SLIDE_MS = 3000;
+
+  // The seven steps of the shipped guide, cut to five. The first two are the
+  // checks in care-steps.js, shown as pictures that change by themselves
+  // until their own videos or GIFs are made. A step with two videos plays
+  // them in turn.
   var STEPS = [
     {
-      title: 'Unbox & Inspect',
-      video: 'step1_tdmfvp',
-      moms: 65,
+      title: 'Before Start',
+      slides: CareSteps.parts[0].steps,
       tips: [
         {
           type: 'image',
           icon: 'question',
-          title: "What's in the box",
-          body: "Inside the box, you'll find your Air 1 Pro pump units, charging accessories, flange inserts, sizing tools, and setup guides.\nPlace all components on a clean surface and confirm everything is included before setup.",
-          images: ['01-unbox-inspect/tips1.png'],
+          title: 'Washable and Non-Washable Parts',
+          body: 'The pump motor is a non-washable component. Do not wash or sterilize it with water. The pump accessories are washable components. After use, rinse them with clean water and allow them to air dry completely.',
+          images: ['04-clean-sanitize/step4tips1.png'],
         },
         {
-          type: 'text',
-          icon: 'alert',
-          title: 'Missing or damaged parts?',
-          body: 'If any part is missing or appears damaged, please contact Momcozy Support.\nHaving your order number ready will help us assist you faster.\n• WhatsApp: +1 (619) 848-0676\n• Email: support@momcozy.com.',
+          type: 'image',
+          icon: 'question',
+          title: 'Cleaning and Sterilization Methods',
+          body: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
+          images: ['04-clean-sanitize/step4tips2.png'],
+        },
+      ],
+    },
+    {
+      title: 'After Pumping',
+      slides: CareSteps.parts[1].steps,
+      tips: [
+        {
+          type: 'carousel',
+          icon: 'question',
+          title: 'Disassembly sequence',
+          intro: 'Follow the steps below to safely separate the washable parts from the motor unit before cleaning.',
+          slides: [
+            ['03-disassemble/step3tips1.png', 'Detach the flange from the pump motor'],
+            ['03-disassemble/step3tips2.png', 'Hold the protruding part and separate the milk collector from the main unit'],
+            ['03-disassemble/step3tips3.png', 'Remove the suction cup from the milk collector'],
+            ['03-disassemble/step3tips4.png', 'Disassemble the milk collector'],
+            ['03-disassemble/step3tips5.png', 'Separate the valve'],
+          ],
         },
       ],
     },
     {
       title: 'Measure Flange Size',
-      video: 'step2_twcggj',
+      videos: ['step2_twcggj'],
       moms: 76,
       tips: [
         {
@@ -57,49 +87,8 @@
       ],
     },
     {
-      title: 'Disassemble Parts',
-      video: 'step3_gryveo',
-      moms: 72,
-      tips: [
-        {
-          type: 'carousel',
-          icon: 'question',
-          title: 'Disassembly sequence',
-          intro: 'Follow the steps below to safely separate the washable parts from the motor unit before cleaning.',
-          slides: [
-            ['03-disassemble/step3tips1.png', 'Detach the flange from the pump motor'],
-            ['03-disassemble/step3tips2.png', 'Hold the protruding part and separate the milk collector from the main unit'],
-            ['03-disassemble/step3tips3.png', 'Remove the suction cup from the milk collector'],
-            ['03-disassemble/step3tips4.png', 'Disassemble the milk collector'],
-            ['03-disassemble/step3tips5.png', 'Separate the valve'],
-          ],
-        },
-      ],
-    },
-    {
-      title: 'Clean & Sanitize',
-      video: 'step4_t1birk',
-      moms: 53,
-      tips: [
-        {
-          type: 'image',
-          icon: 'question',
-          title: 'Washable and Non-Washable Parts',
-          body: 'The pump motor is a non-washable component. Do not wash or sterilize it with water. The pump accessories are washable components. After use, rinse them with clean water and allow them to air dry completely.',
-          images: ['04-clean-sanitize/step4tips1.png'],
-        },
-        {
-          type: 'image',
-          icon: 'question',
-          title: 'Cleaning and Sterilization Methods',
-          body: 'First rinse all components with clean water, then choose either boiling sterilization or microwave steam sterilizer bags for sterilization. During sterilization, avoid components touching the pot edges and other high-temperature areas. It is recommended to sterilize once daily.',
-          images: ['04-clean-sanitize/step4tips2.png'],
-        },
-      ],
-    },
-    {
-      title: 'Assemble the Pump',
-      video: 'step5_atyve4',
+      title: 'Assemble & Wear',
+      videos: ['step5_atyve4', 'step6_devkw4'],
       moms: 78,
       tips: [
         {
@@ -115,13 +104,6 @@
             ['05-assemble/step5tips5.png', 'Attach the flange firmly and make sure the correct size is installed.'],
           ],
         },
-      ],
-    },
-    {
-      title: 'Wear It Right',
-      video: 'step6_devkw4',
-      moms: 62,
-      tips: [
         {
           type: 'image',
           icon: 'question',
@@ -140,7 +122,7 @@
     },
     {
       title: 'First Session',
-      video: 'step7_gs3rdt',
+      videos: ['step7_gs3rdt'],
       moms: 68,
       tips: [
         {
@@ -149,13 +131,6 @@
           title: 'Learn the control button',
           body: 'Use the control buttons to switch modes, adjust suction levels, pause pumping, and check battery status.\nAir 1 Pro begins in stimulation mode with light, fast suction to help trigger letdown.',
           images: ['07-first-session/step7tips1.png'],
-        },
-        {
-          type: 'image',
-          icon: 'alert',
-          title: 'Pour milk slowly',
-          body: 'Keep the flange upright while pouring milk into a storage bottle or bag.\nAvoid tilting the pump too quickly to help prevent spills and leakage.',
-          images: ['07-first-session/step7tips3.png'],
         },
       ],
     },
@@ -169,8 +144,10 @@
   var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>';
   var ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12.6 7.4 16.6 11.4 22 12 16.6 12.6 12.6 16.6 12 22 11.4 16.6 7.4 12.6 2 12 7.4 11.4 11.4 7.4 12 2Z"/></svg>';
 
-  var host, root, opts = {};
+  var host, root, onLeave;
   var current = 0;
+  var read = [false, false]; // Before Start, After Pumping
+  var readTimer, slideTimer;
   var lastFocus = null;
 
   function esc(s) {
@@ -181,8 +158,9 @@
     host = container;
   }
 
-  function open(step, options) {
-    opts = options || {};
+  function open(callback) {
+    onLeave = callback;
+    read = [false, false];
     lastFocus = document.activeElement;
     if (!root) {
       root = document.createElement('div');
@@ -211,28 +189,33 @@
       root.addEventListener('keydown', onKey);
       host.append(root);
     }
-    go(Math.min(STEPS.length, Math.max(1, step || 1)) - 1);
+    go(0);
     root.focus({ preventScroll: true });
   }
 
-  function close(finished) {
+  function close() {
     if (!root) return;
+    clearTimeout(readTimer);
+    clearInterval(slideTimer);
     var video = root.querySelector('video');
     if (video) video.pause();
     root.remove();
     root = null;
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
-    if (finished === true) {
-      if (opts.onFinish) opts.onFinish();
-    } else if (opts.onClose) {
-      opts.onClose();
-    }
+  }
+
+  function leave() {
+    close();
+    onLeave(read);
   }
 
   function go(i) {
     current = i;
     var step = STEPS[i];
     var last = i === STEPS.length - 1;
+    clearTimeout(readTimer);
+    clearInterval(slideTimer);
+    if (i < read.length) readTimer = setTimeout(function () { read[i] = true; }, READ_MS);
     root.querySelector('.sg-label').textContent = 'Step ' + (i + 1);
     root.querySelector('.sg-title').textContent = step.title;
     root.querySelectorAll('.sg-progress button').forEach(function (b, n) {
@@ -243,16 +226,9 @@
 
     var inner = root.querySelector('.sg-inner');
     inner.innerHTML =
-      '<div class="sg-video">' +
-        '<video src="' + VIDEO + step.video + '.mp4" playsinline muted loop autoplay preload="auto"></video>' +
-        '<span class="sg-video-shade"></span>' +
-        '<button type="button" class="sg-play" data-sg="play" aria-label="Play"><img src="' + IMG + 'play.png" alt=""></button>' +
-        '<button type="button" class="sg-expand" data-sg="expand" aria-label="Fullscreen">' + ICON_EXPAND + '</button>' +
-        '<span class="sg-video-label">How-to video · 15s</span>' +
-        '<span class="sg-video-progress"></span>' +
-      '</div>' +
+      (step.slides ? slidesHtml(step.slides) : videoHtml(step.videos)) +
       '<div class="sg-card-wrap">' +
-        '<div class="sg-ribbon">' + ICON_STAR + '<span>' + step.moms + '% of Moms Asked About This</span></div>' +
+        (step.moms ? '<div class="sg-ribbon">' + ICON_STAR + '<span>' + step.moms + '% of Moms Asked About This</span></div>' : '') +
         '<div class="sg-card">' + step.tips.map(tipHtml).join('') + '</div>' +
       '</div>' +
       '<footer class="sg-foot">' +
@@ -260,8 +236,60 @@
         '<button type="button" class="sg-next" data-sg="next">' + (last ? 'Finish' : 'Next') + '</button>' +
       '</footer>';
     root.querySelector('.sg-scroll').scrollTop = 0;
-    wireVideo(inner.querySelector('.sg-video'));
+    if (step.slides) wireSlides(inner.querySelector('.sg-slides'));
+    else wireVideo(inner.querySelector('.sg-video'), step.videos);
     inner.querySelectorAll('.sg-carousel').forEach(wireCarousel);
+  }
+
+  function videoHtml(videos) {
+    return (
+      '<div class="sg-video">' +
+        '<video src="' + VIDEO + videos[0] + '.mp4" playsinline muted autoplay preload="auto"></video>' +
+        '<span class="sg-video-shade"></span>' +
+        '<button type="button" class="sg-play" data-sg="play" aria-label="Play"><img src="' + IMG + 'play.png" alt=""></button>' +
+        '<button type="button" class="sg-expand" data-sg="expand" aria-label="Fullscreen">' + ICON_EXPAND + '</button>' +
+        '<span class="sg-video-label"></span>' +
+        '<span class="sg-video-progress"></span>' +
+      '</div>'
+    );
+  }
+
+  function slidesHtml(slides) {
+    return (
+      '<div class="sg-slides">' +
+        '<div class="sg-slides-view">' +
+          slides.map(function (s) {
+            return '<article>' + CareSteps.art(s) + '<h4>' + esc(s.title) + '</h4><p>' + esc(s.text) + '</p></article>';
+          }).join('') +
+        '</div>' +
+        '<div class="sg-dots">' +
+          slides.map(function (s, n) {
+            return '<button type="button" data-slide="' + n + '" aria-label="' + esc(s.title) + '"></button>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // The pictures change by themselves until she picks one.
+  function wireSlides(box) {
+    var slides = box.querySelectorAll('article');
+    var dots = box.querySelectorAll('.sg-dots button');
+    var at = 0;
+    function show(n) {
+      at = n;
+      slides.forEach(function (s, k) { s.classList.toggle('is-on', k === n); });
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === n); });
+    }
+    box.querySelector('.sg-dots').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-slide]');
+      if (!d) return;
+      clearInterval(slideTimer);
+      show(Number(d.dataset.slide));
+    });
+    show(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slideTimer = setInterval(function () { show((at + 1) % slides.length); }, SLIDE_MS);
   }
 
   function tipHtml(tip) {
@@ -302,9 +330,22 @@
     );
   }
 
-  function wireVideo(box) {
+  function wireVideo(box, videos) {
     var video = box.querySelector('video');
     var bar = box.querySelector('.sg-video-progress');
+    var at = 0;
+    function label() {
+      box.querySelector('.sg-video-label').textContent =
+        'How-to video' + (videos.length > 1 ? ' ' + (at + 1) + ' of ' + videos.length : ' · 15s');
+    }
+    label();
+    video.loop = videos.length === 1;
+    video.addEventListener('ended', function () {
+      at = (at + 1) % videos.length;
+      video.src = VIDEO + videos[at] + '.mp4';
+      label();
+      video.play().catch(function () {});
+    });
     function sync() {
       box.classList.toggle('is-playing', !video.paused);
     }
@@ -355,10 +396,10 @@
     var t = e.target.closest('[data-sg]');
     if (!t) return;
     var action = t.dataset.sg;
-    if (action === 'close') close();
+    if (action === 'close') leave();
     if (action === 'back') go(current - 1);
     if (action === 'next') {
-      if (current === STEPS.length - 1) close(true);
+      if (current === STEPS.length - 1) leave();
       else go(current + 1);
     }
     if (action === 'tip') {
@@ -371,7 +412,7 @@
   function onKey(e) {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      close();
+      leave();
     }
   }
 

@@ -1,5 +1,5 @@
-/* Air 1 Pro Setup: the full 7-step setup guide, full screen over Before
-   Start. Values follow the shipped setup guide's step page. */
+/* Air 1 Pro Setup: the video guide, full screen. Values follow the shipped
+   setup guide's step page. */
 
 .sg {
   --sg-bg: #fef5f5;
@@ -60,7 +60,7 @@
   stroke-width: 2;
 }
 
-/* Step N, title and the 7-part progress bar. */
+/* Step N, title and the progress bar. */
 .sg-top {
   flex: none;
   padding: 8px 24px 16px;
@@ -203,6 +203,43 @@
   height: 3px;
   background: #e8909c;
   transition: width 0.1s;
+}
+
+/* Pictures in place of a video: one shows at a time, all in one spot, so the
+   tallest sets the height. */
+.sg-slides {
+  flex: none;
+  margin-bottom: 16px;
+  padding: 16px 20px 6px;
+  background: #fff;
+}
+.sg-slides-view {
+  display: grid;
+}
+.sg-slides article {
+  grid-area: 1 / 1;
+  min-width: 0;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.sg-slides .is-on {
+  visibility: visible;
+  opacity: 1;
+}
+.sg-slides h4 {
+  margin: 12px 0 4px;
+  color: #1a1a1a;
+  font-size: 16px;
+  font-weight: 600;
+}
+.sg-slides p {
+  margin: 0;
+  color: var(--sg-text);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 /* The tips card, with the pink "Moms asked" ribbon on its corner. */
@@ -423,7 +460,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sg,
   .sg-tip-body,
-  .sg-tip-head svg {
+  .sg-tip-head svg,
+  .sg-slides article {
     animation: none;
     transition: none;
   }
