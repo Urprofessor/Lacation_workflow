@@ -2,12 +2,12 @@
  *
  * Every time My Device opens, Air 1 Pro pretends to pair for the first time
  * (Connect your pump). See setup guide opens Welcome and the video guide.
- * Its finish page goes on to Pump Control; leaving it early or skipping it
- * comes back to My Device, where the card now says the pump is ready and
- * Get Start opens Pump Control. What she has not read of the guide's first
- * two steps, Before Start and After Pumping, comes up there in the half
- * sheet, once. Back on Pump Control returns to My Device, which pairs
- * again. #control opens Pump Control on its own, with no guide. */
+ * Finishing it, leaving it early or skipping it all come back to My Device,
+ * where the card now says the pump is ready and Get Start opens Pump Control.
+ * What she has not read of the guide's first two steps, Before Start and
+ * After Pumping, comes up there in the half sheet, once. Back on Pump
+ * Control returns to My Device, which pairs again. #control opens Pump
+ * Control on its own, with no guide. */
 (function () {
   'use strict';
 
@@ -30,12 +30,8 @@
     document.dispatchEvent(new CustomEvent('guide-read', { detail: { type: type } }));
   }
 
-  function afterGuide(nowRead, finished) {
+  function afterGuide(nowRead) {
     read = nowRead;
-    if (finished) {
-      toControl();
-      return;
-    }
     phone.dataset.pump = 'ready';
     tell('ready');
     document.getElementById('get-start').focus({ preventScroll: true });

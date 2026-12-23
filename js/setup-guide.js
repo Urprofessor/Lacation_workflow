@@ -12,8 +12,8 @@
  *
  * Use: SetupGuide.mount(container); SetupGuide.open(onLeave) opens it full
  * screen on Welcome. The finish page's button, Skip and closing it early
- * all call onLeave with [beforeRead, afterRead], and whether she came to
- * the finish page. SetupGuide.close() takes it away and does not. */
+ * all call onLeave with [beforeRead, afterRead]. SetupGuide.close() takes
+ * it away and does not. */
 (function () {
   'use strict';
 
@@ -305,9 +305,8 @@
   }
 
   function leave() {
-    var finished = root.classList.contains('is-done');
     close();
-    onLeave(read, finished);
+    onLeave(read);
   }
 
   function go(i) {
