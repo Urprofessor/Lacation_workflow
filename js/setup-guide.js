@@ -166,6 +166,11 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  // For the panel beside the phone (read-panel.js).
+  function tell(detail) {
+    document.dispatchEvent(new CustomEvent('guide-read', { detail: detail }));
+  }
+
   function mount(container) {
     host = container;
   }
@@ -173,6 +178,7 @@
   function open(callback) {
     onLeave = callback;
     read = [false, false];
+    tell({ type: 'open' });
     lastFocus = document.activeElement;
     if (!root) {
       root = document.createElement('div');
@@ -266,9 +272,25 @@
     root.focus({ preventScroll: true });
   }
 
+  function startReading(part) {
+    tell({ type: 'timing', part: part, ms: READ_MS });
+    readTimer = setTimeout(function () {
+      readTimer = null;
+      read[part] = true;
+      tell({ type: 'read', part: part, how: 'stay' });
+    }, READ_MS);
+  }
+
+  function stopReading() {
+    if (!readTimer) return;
+    clearTimeout(readTimer);
+    readTimer = null;
+    tell({ type: 'short', part: current });
+  }
+
   // Leaving a step: its timers and its video stop.
   function stopStep() {
-    clearTimeout(readTimer);
+    stopReading();
     clearInterval(slideTimer);
     var video = root.querySelector('video');
     if (video) video.pause();
@@ -284,16 +306,17 @@
 
   function leave() {
     close();
+    tell({ type: 'left' });
     onLeave(read);
   }
 
   function go(i) {
+    stopReading();
     current = i;
     var step = STEPS[i];
     var last = i === STEPS.length - 1;
-    clearTimeout(readTimer);
     clearInterval(slideTimer);
-    if (i < read.length) readTimer = setTimeout(function () { read[i] = true; }, READ_MS);
+    if (read[i] === false) startReading(i);
     root.querySelector('.sg-label').textContent = 'Step ' + (i + 1);
     root.querySelector('.sg-title').textContent = step.title;
     root.querySelectorAll('.sg-progress button').forEach(function (b, n) {

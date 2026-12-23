@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/before-start.css">
   <link rel="stylesheet" href="css/pairing.css">
   <link rel="stylesheet" href="css/setup-guide.css">
+  <link rel="stylesheet" href="css/read-panel.css">
 </head>
 <body>
   <main class="stage">
@@ -165,6 +166,37 @@
     <span class="device-island" aria-hidden="true"></span>
     <span class="device-homebar" aria-hidden="true"></span>
     </div>
+
+    <!-- For whoever is looking at the demo, not part of the App. -->
+    <aside class="read-panel" id="read-panel" lang="zh-CN" aria-labelledby="read-panel-title">
+      <h2 id="read-panel-title">有效阅读判定</h2>
+      <dl class="rp-rules">
+        <div><dt>视频指引</dt><dd>停留满 3 秒（暂定）</dd></div>
+        <div><dt>半屏</dt><dd>确认完，或点 × 关闭</dd></div>
+      </dl>
+      <ul class="rp-parts">
+          <li data-part="0" data-state="unread">
+            <span class="rp-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div>
+              <h3>第 1 步 Before Start</h3>
+              <p class="rp-status">未读</p>
+            </div>
+            <span class="rp-bar" aria-hidden="true"></span>
+          </li>
+          <li data-part="1" data-state="unread">
+            <span class="rp-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div>
+              <h3>第 2 步 After Pumping</h3>
+              <p class="rp-status">未读</p>
+            </div>
+            <span class="rp-bar" aria-hidden="true"></span>
+          </li>
+      </ul>
+      <div class="rp-result" aria-live="polite">
+        <h3>弹不弹半屏</h3>
+        <p></p>
+      </div>
+    </aside>
   </main>
 
   <script src="js/pairing.js"></script>
@@ -172,6 +204,7 @@
   <script src="js/setup-guide.js"></script>
   <script src="js/before-start.js"></script>
   <script src="js/pump-control.js"></script>
+  <script src="js/read-panel.js"></script>
   <script src="js/screens.js"></script>
 </body>
 </html>

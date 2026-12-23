@@ -43,9 +43,12 @@ button {
 }
 
 .stage {
-  display: grid;
-  place-items: center;
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 24px 40px;
   min-height: 100%;
   padding: 24px 0;
 }

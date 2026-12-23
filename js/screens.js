@@ -39,6 +39,7 @@
     if (location.hash !== '#' + screen) history.replaceState(null, '', '#' + screen);
     if (screen === 'device') {
       read = [false, false];
+      document.dispatchEvent(new CustomEvent('guide-read', { detail: { type: 'reset' } }));
       openTimer = setTimeout(Pairing.open, 500);
     } else if (read.indexOf(false) !== -1) {
       openTimer = setTimeout(function () {

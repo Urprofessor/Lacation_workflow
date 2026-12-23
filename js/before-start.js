@@ -35,6 +35,11 @@
     return t.content.firstElementChild;
   }
 
+  // For the panel beside the phone (read-panel.js).
+  function tell(detail) {
+    document.dispatchEvent(new CustomEvent('guide-read', { detail: detail }));
+  }
+
   function mount(container) {
     host = container;
   }
@@ -91,6 +96,14 @@
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   }
 
+  // Her closing it: what was left counts as read.
+  function dismiss() {
+    checked.forEach(function (steps, part) {
+      if (steps.indexOf(false) !== -1) tell({ type: 'read', part: part, how: 'close' });
+    });
+    close();
+  }
+
   function go(to) {
     if (to < 0 || to > TABS[tab].steps.length - 1 || to === position[tab]) return;
     var back = to < position[tab];
@@ -106,6 +119,7 @@
   }
 
   function confirmStep() {
+    var wasRead = checked[tab].indexOf(false) === -1;
     checked[tab][position[tab]] = true;
     // The next unchecked step after this one, else the first one left.
     var next = checked[tab].indexOf(false, position[tab] + 1);
@@ -114,6 +128,7 @@
       go(next);
       return;
     }
+    if (!wasRead) tell({ type: 'read', part: tab, how: 'confirm' });
     var other = 1 - tab;
     var left = checked[other].indexOf(false);
     if (left === -1) {
@@ -191,7 +206,7 @@
       return;
     }
     var action = t.getAttribute('data-bs');
-    if (action === 'close') close();
+    if (action === 'close') dismiss();
     if (action === 'previous') go(position[tab] - 1);
     if (action === 'confirm') confirmStep();
   }
@@ -199,7 +214,7 @@
   function onKey(e) {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      close();
+      dismiss();
       return;
     }
     if (e.key === 'ArrowRight') go(position[tab] + 1);
