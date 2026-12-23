@@ -1,11 +1,11 @@
 /* The phone: My Device and Pump Control.
  *
  * Every time My Device opens, Air 1 Pro pretends to pair for the first time
- * (Connect your pump). See setup guide opens the video guide; finishing it or
- * leaving it early both go on to Pump Control. What she has not read of its
- * first two steps, Before Start and After Pumping, comes up there in the
- * half sheet, once. Back on Pump Control returns to My Device, which pairs
- * again. #control opens Pump Control on its own, with no guide. */
+ * (Connect your pump). See setup guide opens Welcome and the video guide;
+ * finishing it, leaving it early or skipping it all go on to Pump Control.
+ * What she has not read of its first two steps, Before Start and After
+ * Pumping, comes up there in the half sheet, once. Back on Pump Control
+ * returns to My Device, which pairs again. #control opens Pump Control on its own, with no guide. */
 (function () {
   'use strict';
 

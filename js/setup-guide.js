@@ -3,12 +3,16 @@
  * over a progress bar, the step's video or pictures, a card of tips, and
  * Back / Next.
  *
+ * It opens on Welcome, also as shipped: what is ahead, Get started, and Skip,
+ * which asks once more and then leaves the guide with nothing read. After the
+ * last step comes the finish page: You're all set, and where help is.
+ *
  * Staying READ_MS on Before Start or After Pumping in one go counts that
  * part as read, whichever way she leaves.
  *
  * Use: SetupGuide.mount(container); SetupGuide.open(onLeave) opens it full
- * screen at the first step. Finish and closing it early both call onLeave
- * with [beforeRead, afterRead]. SetupGuide.close() takes it away and does
+ * screen on Welcome. The finish page's button, Skip and closing it early
+ * all call onLeave with [beforeRead, afterRead]. SetupGuide.close() takes it away and does
  * not. */
 (function () {
   'use strict';
@@ -19,6 +23,12 @@
 
   var READ_MS = 3000;
   var SLIDE_MS = 3000;
+
+  var PHASES = [
+    { icon: 'unboxing', title: 'Unboxing', text: 'Open the box and get to know your parts', time: '20s' },
+    { icon: 'clean', title: 'Clean & Assemble', text: 'Wash, dry, and put your pump together', time: '1min20s' },
+    { icon: 'first-use', title: 'First Use', text: 'Wear it and start your first session', time: '2min10s' },
+  ];
 
   // The seven steps of the shipped guide, cut to five. The first two are the
   // checks in care-steps.js, shown as pictures that change by themselves
@@ -140,6 +150,8 @@
     '<div class="status-bar" aria-hidden="true"><span>9:41</span>' +
     '<svg viewBox="0 0 74 14"><path d="M1 10.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zM5.5 8a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM10 5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM14.5 3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z"/><path d="M31 4.2a9 9 0 0 1 12 0l-1.3 1.4a7 7 0 0 0-9.4 0zM33.3 6.7a5.6 5.6 0 0 1 7.4 0l-1.4 1.4a3.6 3.6 0 0 0-4.6 0zM35.6 9.2a2.2 2.2 0 0 1 2.8 0L37 10.8z"/><rect x="48.5" y="1.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="50.5" y="3.5" width="18" height="7" rx="2"/><path d="M72 5.2v3.6a2 2 0 0 0 0-3.6z" opacity=".4"/></svg></div>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  var ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+  var ICON_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
   var ICON_CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>';
   var ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12.6 7.4 16.6 11.4 22 12 16.6 12.6 12.6 16.6 12 22 11.4 16.6 7.4 12.6 2 12 7.4 11.4 11.4 7.4 12 2Z"/></svg>';
@@ -164,41 +176,107 @@
     lastFocus = document.activeElement;
     if (!root) {
       root = document.createElement('div');
-      root.className = 'sg';
+      root.className = 'sg is-welcome';
       root.setAttribute('role', 'dialog');
       root.setAttribute('aria-modal', 'true');
-      root.setAttribute('aria-labelledby', 'sg-title');
+      root.setAttribute('aria-label', 'Air 1 Pro Setup');
       root.tabIndex = -1;
-      root.innerHTML =
-        STATUS_BAR +
-        '<header class="sg-head">' +
-          '<button type="button" class="sg-close" data-sg="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
-          '<h2>Air 1 Pro Setup</h2>' +
-        '</header>' +
-        '<div class="sg-top">' +
-          '<div class="sg-label"></div>' +
-          '<h3 class="sg-title" id="sg-title"></h3>' +
-          '<nav class="sg-progress" aria-label="Steps">' +
-            STEPS.map(function (s, i) {
-              return '<button type="button" data-sg-step="' + i + '" aria-label="Go to step ' + (i + 1) + '"></button>';
-            }).join('') +
-          '</nav>' +
-        '</div>' +
-        '<div class="sg-scroll"><div class="sg-inner"></div></div>';
+      root.innerHTML = STATUS_BAR + welcomeHtml();
       root.addEventListener('click', onClick);
       root.addEventListener('keydown', onKey);
       host.append(root);
     }
+    root.focus({ preventScroll: true });
+  }
+
+  function welcomeHtml() {
+    return (
+      '<button type="button" class="sg-skip" data-sg="skip">Skip</button>' +
+      '<div class="sg-welcome">' +
+        '<img class="sg-hero" src="' + IMG + '00-welcome/hero.webp" alt="">' +
+        '<h2>Welcome to Air 1 Pro</h2>' +
+        '<p class="sg-lead">Set up in 3 phases around 4min and pump right the first time.</p>' +
+        '<ul class="sg-phases">' +
+          PHASES.map(function (p) {
+            return (
+              '<li><img src="' + IMG + '00-welcome/' + p.icon + '.png" alt="">' +
+              '<div><h3>' + esc(p.title) + '</h3><p>' + p.text + '</p><small>' + p.time + '</small></div></li>'
+            );
+          }).join('') +
+        '</ul>' +
+        '<button type="button" class="sg-start" data-sg="start">Get started</button>' +
+      '</div>'
+    );
+  }
+
+  function askSkip() {
+    var box = document.createElement('div');
+    box.className = 'sg-ask';
+    box.innerHTML =
+      '<div class="sg-ask-card" role="alertdialog" aria-modal="true" aria-label="Skip tutorial?">' +
+        '<h2>Skip tutorial?</h2>' +
+        '<p>You can always find it in Help Center &gt; Tutorials &amp; Guides</p>' +
+        '<div>' +
+          '<button type="button" class="sg-ask-skip" data-sg="skip-yes">Skip</button>' +
+          '<button type="button" class="sg-ask-stay" data-sg="skip-no">Continue</button>' +
+        '</div>' +
+      '</div>';
+    root.append(box);
+    box.querySelector('.sg-ask-stay').focus();
+  }
+
+  function start() {
+    root.classList.remove('is-welcome');
+    root.innerHTML =
+      STATUS_BAR +
+      '<header class="sg-head">' +
+        '<button type="button" class="sg-close" data-sg="close" aria-label="Close">' + ICON_CLOSE + '</button>' +
+        '<h2>Air 1 Pro Setup</h2>' +
+      '</header>' +
+      '<div class="sg-top">' +
+        '<div class="sg-label"></div>' +
+        '<h3 class="sg-title"></h3>' +
+        '<nav class="sg-progress" aria-label="Steps">' +
+          STEPS.map(function (s, i) {
+            return '<button type="button" data-sg-step="' + i + '" aria-label="Go to step ' + (i + 1) + '"></button>';
+          }).join('') +
+        '</nav>' +
+      '</div>' +
+      '<div class="sg-scroll"><div class="sg-inner"></div></div>';
     go(0);
     root.focus({ preventScroll: true });
   }
 
-  function close() {
-    if (!root) return;
+  function finish() {
+    stopStep();
+    root.classList.add('is-done');
+    root.innerHTML =
+      STATUS_BAR +
+      '<div class="sg-welcome">' +
+        '<img class="sg-hero" src="' + IMG + '08-finish/hero.webp" alt="">' +
+        '<h2>You’re all set!</h2>' +
+        '<p class="sg-lead">Your <strong>Air 1 Pro</strong> is set up and ready.<br>Start your first pumping session.</p>' +
+        '<button type="button" class="sg-start" data-sg="done">Start using Air 1 Pro</button>' +
+        '<p class="sg-help-title">Help is always available when you need it</p>' +
+        '<ul class="sg-help">' +
+          '<li>' + ICON_BOOK + '<div><h3>Clean &amp; Assemble</h3><p>Device page - How to use your Pump?</p></div></li>' +
+          '<li>' + ICON_PERSON + '<div><h3>Contact support</h3><p>support@momcozy.com</p></div></li>' +
+        '</ul>' +
+      '</div>';
+    root.focus({ preventScroll: true });
+  }
+
+  // Leaving a step: its timers and its video stop.
+  function stopStep() {
     clearTimeout(readTimer);
     clearInterval(slideTimer);
     var video = root.querySelector('video');
     if (video) video.pause();
+  }
+
+  function close() {
+    if (!root) return;
+    stopStep();
     root.remove();
     root = null;
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
@@ -396,12 +474,16 @@
     var t = e.target.closest('[data-sg]');
     if (!t) return;
     var action = t.dataset.sg;
-    if (action === 'close') leave();
+    if (action === 'start') start();
+    if (action === 'skip') askSkip();
+    if (action === 'skip-no') root.querySelector('.sg-ask').remove();
+    if (action === 'close' || action === 'skip-yes') leave();
     if (action === 'back') go(current - 1);
     if (action === 'next') {
-      if (current === STEPS.length - 1) leave();
+      if (current === STEPS.length - 1) finish();
       else go(current + 1);
     }
+    if (action === 'done') leave();
     if (action === 'tip') {
       var open = t.getAttribute('aria-expanded') !== 'true';
       t.setAttribute('aria-expanded', String(open));
@@ -412,7 +494,10 @@
   function onKey(e) {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      leave();
+      var ask = root.querySelector('.sg-ask');
+      if (ask) ask.remove();
+      else if (root.classList.contains('is-welcome')) askSkip();
+      else leave();
     }
   }
 
