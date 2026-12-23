@@ -9,7 +9,8 @@
  *   { type: 'timing', part, ms }      a step she must stay on for ms
  *   { type: 'short', part }           she left it too soon
  *   { type: 'read', part, how }       read: 'stay', 'confirm' or 'close'
- *   { type: 'left' }                  the video guide is gone
+ *   { type: 'ready' }                 she left the guide for My Device
+ *   { type: 'left' }                  she went on to Pump Control
  * part is 0 for Before Start, 1 for After Pumping. */
 (function () {
   'use strict';
@@ -57,6 +58,7 @@
       : '弹半屏，' + (read[0] ? '直接到 After Pumping' : read[1] ? '只看 Before Start' : '从 Before Start 开始');
     if (stage === 'idle') result.textContent = '配网成功后，点 See setup guide 开始';
     if (stage === 'guide') result.textContent = '现在退出的话：' + next;
+    if (stage === 'ready') result.textContent = '已回到 My Device，点 Get Start 后：' + next;
     if (stage === 'left') result.textContent = '已进入控制页：' + next;
     if (stage === 'sheet') result.textContent = '半屏接着看 ' + (read[0] ? 'After Pumping' : 'Before Start');
     if (stage === 'sheet-done') result.textContent = '两部分都已读，半屏不再弹出';
@@ -76,7 +78,7 @@
     var d = e.detail;
     if (d.type === 'reset') reset('idle');
     if (d.type === 'open') reset('guide');
-    if (d.type === 'left') stage = 'left';
+    if (d.type === 'ready' || d.type === 'left') stage = d.type;
     if (d.type === 'timing') {
       stopTiming();
       timing = { part: d.part, ms: d.ms, from: performance.now() };

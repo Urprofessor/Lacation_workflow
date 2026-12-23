@@ -7,6 +7,7 @@
   <title>Before Start · Air 1 Pro</title>
   <link rel="stylesheet" href="css/page.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/ready-card.css">
   <link rel="stylesheet" href="css/pump-control.css">
   <link rel="stylesheet" href="css/tabbar.css">
   <link rel="stylesheet" href="css/care-steps.css">
@@ -18,8 +19,9 @@
 <body>
   <main class="stage">
     <!-- The phone: My Device, where Air 1 Pro pairs; Welcome and the
-         video guide follow, then Pump Control. My Device is a picture of the Air 1 demo's page
-         with its buttons laid over it (positions on a 390 x 844 screen);
+         video guide follow, then Pump Control. My Device is a picture of
+         the Air 1 demo's page with its buttons laid over it (positions on a
+         390 x 844 screen), and the card she comes back to after the guide;
          Pump Control is built from the Air 1 Pro design. On a computer an
          iPhone is drawn around it; on a phone the page is the phone. -->
     <div class="device">
@@ -33,6 +35,25 @@
         <div class="screen-page">
           <img src="assets/images/my-device.jpg" alt="" width="543" height="1175">
           <button type="button" class="hot" id="open-pump" style="--x:16; --y:122; --w:358; --h:279; --r:24px" aria-label="Breast Pump, Air 1 Pro, left 80%, right 75%"></button>
+          <!-- In place of the card in the picture once she has left the guide. -->
+          <section class="ready-card" aria-label="Breast Pump">
+            <img class="rc-glow" src="assets/ready/glow.svg" alt="">
+            <span class="rc-icon"><img src="assets/ready/icon.svg" alt=""></span>
+            <h2>Breast Pump</h2>
+            <img class="rc-chevron" src="assets/ready/chevron.svg" alt="">
+            <p class="rc-title">Congrats!<br>Your breast pump<br>is ready.</p>
+            <img class="rc-mom" src="assets/ready/mom.svg" alt="">
+            <div class="rc-pumps" aria-hidden="true">
+              <span><img src="assets/control/pump.png" alt=""></span>
+              <span><img src="assets/control/pump.png" alt=""></span>
+            </div>
+            <p class="rc-name">Air 1 Pro<img src="assets/ready/switch.svg" alt=""></p>
+            <p class="rc-battery">
+              <span>L <b><img src="assets/ready/battery.svg" alt=""><i>100</i></b></span>
+              <span>R <b><img src="assets/ready/battery.svg" alt=""><i>100</i></b></span>
+            </p>
+            <button type="button" class="rc-start" id="get-start">Get Start</button>
+          </section>
         </div>
       </section>
 

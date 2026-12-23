@@ -1,11 +1,13 @@
 /* The phone: My Device and Pump Control.
  *
  * Every time My Device opens, Air 1 Pro pretends to pair for the first time
- * (Connect your pump). See setup guide opens Welcome and the video guide;
- * finishing it, leaving it early or skipping it all go on to Pump Control.
- * What she has not read of its first two steps, Before Start and After
- * Pumping, comes up there in the half sheet, once. Back on Pump Control
- * returns to My Device, which pairs again. #control opens Pump Control on its own, with no guide. */
+ * (Connect your pump). See setup guide opens Welcome and the video guide.
+ * Its finish page goes on to Pump Control; leaving it early or skipping it
+ * comes back to My Device, where the card now says the pump is ready and
+ * Get Start opens Pump Control. What she has not read of the guide's first
+ * two steps, Before Start and After Pumping, comes up there in the half
+ * sheet, once. Back on Pump Control returns to My Device, which pairs
+ * again. #control opens Pump Control on its own, with no guide. */
 (function () {
   'use strict';
 
@@ -18,14 +20,29 @@
 
   Pairing.mount(phone, {
     onGuide: function () {
-      SetupGuide.open(toControl);
+      SetupGuide.open(afterGuide);
     },
   });
   SetupGuide.mount(phone);
   BeforeStart.mount(phone);
 
-  function toControl(nowRead) {
+  function tell(type) {
+    document.dispatchEvent(new CustomEvent('guide-read', { detail: { type: type } }));
+  }
+
+  function afterGuide(nowRead, finished) {
     read = nowRead;
+    if (finished) {
+      toControl();
+      return;
+    }
+    phone.dataset.pump = 'ready';
+    tell('ready');
+    document.getElementById('get-start').focus({ preventScroll: true });
+  }
+
+  function toControl() {
+    tell('left');
     show('control');
   }
 
@@ -35,11 +52,12 @@
     SetupGuide.close();
     BeforeStart.close();
     phone.dataset.screen = screen;
+    delete phone.dataset.pump;
     if (screen === 'control') controlScroll.scrollTop = 0;
     if (location.hash !== '#' + screen) history.replaceState(null, '', '#' + screen);
     if (screen === 'device') {
       read = [false, false];
-      document.dispatchEvent(new CustomEvent('guide-read', { detail: { type: 'reset' } }));
+      tell('reset');
       openTimer = setTimeout(Pairing.open, 500);
     } else if (read.indexOf(false) !== -1) {
       openTimer = setTimeout(function () {
@@ -49,9 +67,8 @@
     }
   }
 
-  document.getElementById('open-pump').addEventListener('click', function () {
-    show('control');
-  });
+  document.getElementById('open-pump').addEventListener('click', toControl);
+  document.getElementById('get-start').addEventListener('click', toControl);
   document.getElementById('back-to-device').addEventListener('click', function () {
     show('device');
   });

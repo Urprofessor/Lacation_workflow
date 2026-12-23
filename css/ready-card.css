@@ -1,0 +1,189 @@
+/* The pump card on My Device once she has left the video guide: Congrats!
+   Your breast pump is ready. Values follow the Air 1 Pro design, where the
+   card is 361 x 428. The whole card is Get Start's button. */
+
+.ready-card {
+  position: absolute;
+  top: calc(122 / 844 * 100%);
+  right: calc(16 / 390 * 100%);
+  left: calc(16 / 390 * 100%);
+  box-sizing: border-box;
+  height: 428px;
+  overflow: hidden;
+  border: 1px solid #ffdde1;
+  border-radius: 24px;
+  background: #ffedf1;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  color: #770523;
+  font-family: var(--sans);
+}
+.phone:not([data-pump='ready']) .ready-card,
+.phone[data-pump='ready'] #open-pump {
+  display: none;
+}
+.ready-card img {
+  position: absolute;
+  max-width: none;
+}
+
+.ready-card .rc-glow {
+  top: -340px;
+  left: 50%;
+  width: 690px;
+  height: 602px;
+  margin-left: -345.5px;
+}
+.ready-card .rc-mom {
+  top: 146.8px;
+  right: -36px;
+  width: 260.25px;
+  height: 308px;
+  transform: rotate(4.32deg);
+  transform-origin: 130.1px 130px;
+}
+
+.rc-icon {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(rgba(255, 192, 203, 0.8), rgba(255, 199, 192, 0.8));
+}
+.ready-card .rc-icon img {
+  top: 10.4px;
+  left: 11.4px;
+  width: 17.25px;
+  height: 19.6px;
+}
+.ready-card h2 {
+  position: absolute;
+  top: 23px;
+  left: 71px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+}
+.ready-card .rc-chevron {
+  top: 24px;
+  right: 11px;
+  width: 20px;
+  height: 20px;
+}
+
+.rc-title {
+  position: absolute;
+  top: 77px;
+  left: 19px;
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.rc-pumps {
+  position: absolute;
+  top: 263px;
+  left: 15px;
+  display: flex;
+  gap: 8px;
+}
+/* Each cup is cropped out of the product picture as in the design. */
+.rc-pumps span {
+  position: relative;
+  width: 54.43px;
+  height: 60px;
+  overflow: hidden;
+}
+.ready-card .rc-pumps img {
+  top: -20.77%;
+  left: -47.08%;
+  width: 194.16%;
+  height: 163.93%;
+}
+
+.rc-name {
+  position: absolute;
+  top: 367px;
+  left: 13px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+}
+.ready-card .rc-name img {
+  top: 2px;
+  left: calc(100% + 8px);
+  width: 18px;
+  height: 18px;
+}
+.rc-battery {
+  position: absolute;
+  top: 393px;
+  left: 13px;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+.rc-battery span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.rc-battery b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 13.67px;
+  margin-right: 2.33px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+.ready-card .rc-battery img {
+  top: 0;
+  left: 0;
+  width: 27.33px;
+  height: 13.67px;
+}
+.rc-battery i {
+  position: relative;
+  font-style: normal;
+}
+
+.rc-start {
+  position: absolute;
+  right: 13px;
+  bottom: 10px;
+  width: 116px;
+  height: 53px;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  background: linear-gradient(#770520, #9e2746);
+  box-shadow: 0 7.5px 37.6px rgba(0, 0, 0, 0.12);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+}
+/* A tap anywhere on the card is a tap on Get Start. */
+.rc-start::after {
+  content: '';
+  position: absolute;
+  inset: -500px;
+}
+.rc-start:active {
+  opacity: 0.85;
+}
+.rc-start:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
